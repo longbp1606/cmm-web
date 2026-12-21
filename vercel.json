@@ -4,6 +4,7 @@
   "installCommand": "npm install",
   "buildCommand": "npm run build:static",
   "outputDirectory": "dist",
+  "trailingSlash": false,
   "redirects": [
     {
       "source": "/index.html",
@@ -32,7 +33,7 @@
       "destination": "/api/content.json"
     },
     {
-      "source": "/(upcoming|talent|alternative)/?",
+      "source": "/:page(upcoming|talent|alternative)",
       "destination": "/index.html"
     }
   ],
@@ -59,7 +60,7 @@
       ]
     },
     {
-      "source": "/talent/?",
+      "source": "/talent",
       "headers": [
         {
           "key": "Content-Security-Policy",

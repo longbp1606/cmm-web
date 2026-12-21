@@ -117,7 +117,7 @@ async function main(): Promise<void> {
     type VercelHeaders = { source: string; headers: { key: string; value: string }[] }[];
     const v = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'vercel.json'), 'utf8')) as { headers: VercelHeaders };
     const rule = (src: string) => Object.fromEntries(v.headers.find((h) => h.source === src)!.headers.map((h) => [h.key, h.value]));
-    assert.deepEqual(rule('/(.*)'), SECURITY_HEADERS); assert.equal(rule('/talent/?')['Content-Security-Policy'], TALENT_CSP);
+    assert.deepEqual(rule('/(.*)'), SECURITY_HEADERS); assert.equal(rule('/talent')['Content-Security-Policy'], TALENT_CSP);
     ok('vercel.json sends the same security headers as the server');
   }
   r = await call('PUT', '/api/admin/content', { rev: 1, content: {} }); assert.equal(r.status, 401); ok('editing needs login');
