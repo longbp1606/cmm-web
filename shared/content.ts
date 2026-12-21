@@ -3,6 +3,7 @@
  * The server builds every value through cleanContent(), so the browser can rely on these shapes.
  * Type aliases (not interfaces) are used on purpose: they fit Record<string, unknown>, which the admin's generic form fields need.
  */
+import type { Permission, Role } from './accounts';
 
 export type Site = {
   name: string;
@@ -155,7 +156,9 @@ export type Content = {
 
 /* ---------- API ---------- */
 
-export type MeResponse = { authed: true; user: string; csrf: string } | { authed: false; setup: boolean };
-export type LoginResponse = { user: string; csrf: string };
+/** The signed-in account, as /api/me and /api/login describe it. */
+export type Me = { id: string; user: string; name: string; role: Role; perms: Permission[]; csrf: string };
+export type MeResponse = ({ authed: true } & Me) | { authed: false; setup: boolean };
+export type LoginResponse = Me;
 export type UploadResponse = { path: string };
 export type ApiError = { error: string };

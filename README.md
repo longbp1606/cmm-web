@@ -54,7 +54,7 @@ Other details:
 ```bash
 npm install        # installs React, Vite, TypeScript and the other build tools
 npm run build      # type-checks everything, compiles the server into build/ and the front end into dist/
-npm run setup      # creates the admin account: a username, and a password of 10+ characters
+npm run setup      # creates the first Owner account: a username, and a password of 10+ characters
 npm start          # starts the site
 ```
 
@@ -73,7 +73,7 @@ npm run dev        # http://localhost:5173
 
 This starts the Vite dev server, and it also starts `server/server.ts` on port 3000 in the background through [tsx](https://tsx.is), so no compile step is needed. Vite serves the pages and `public/`, and passes `/api` and `/uploads` on to the server, so signing in and the admin work as they do on the real site (open http://localhost:5173/admin). Set `API_PORT` to run the server on a different port.
 
-Open the site at **http://localhost:5173** (not port 3000) while developing. Saved changes then show up without a manual refresh:
+Open the site and the admin on Vite: **http://localhost:5173** and **http://localhost:5173/admin**. The terminal prints these links. During `npm run dev` the server on port 3000 only answers `/api` and `/uploads`: a page or the admin opened there is redirected to the same address on Vite, so you never edit through a stale build. Saved changes then show up without a manual refresh:
 
 | You change | What happens |
 | --- | --- |
@@ -119,7 +119,7 @@ The username may use letters, numbers and `. _ @ -`. Running setup again replace
 | `npm run typecheck` | `tsc -b` | Type-check all code (and compile the server into `build/`) |
 | `npm run build` | `tsc -b && vite build` | Type-check, compile the server into `build/`, and build both pages into `dist/` |
 | `npm run preview` | build, then `npm start` | Build and run the site as it runs in production |
-| `npm run setup` | `node build/server/setup.js` | Create or replace the admin account |
+| `npm run setup` | `node build/server/setup.js` | Add an Owner account, or make an existing account an active Owner with a new password (the way back in if you are locked out). Other accounts are kept. |
 | `npm start` | `node build/server/server.js` | Start the server |
 | `npm test` | build, then `node build/test/smoke.js` | Run the end-to-end smoke test |
 
@@ -154,7 +154,22 @@ Sign in at `/admin`. Edits are kept in the page until you press **Save changes**
 | **Alternative** | The Starlit Eve page. **Page settings:** page name, doors / start / end times, the venue's UTC offset (for example `+08:00`) and time zone label, one or more locations with optional map links, and the footer notice. **Tabs:** add, rename, reorder and delete them, and give each one a background picture with a veil and an up/down position slider. **Blocks:** build each tab from heading, text, picture, picture gallery, table, list, cards, timeline, button, links, title banner, sideways picture strip, ticket card, numbered steps, date/time/venue box and countdown. Blocks set to *Left column* and *Right column* that follow each other sit side by side. A button or ticket can link to a web address or to another tab. |
 | **Talent** | Page title and intro, then the people: name, generation (people with the same text share a filter button), birthday, short bio, picture and a YouTube video or playlist link. When you upload a picture you can choose its file name. A birthday appears in pink on the home calendar every year and counts up, so a birthday of 22 March 2017 shows as the "10th birthday" on 22 March 2027. |
 | **FAQ** | Questions and answers shown at the bottom of the home page. |
-| **Account** | Change the admin password. Other signed-in devices are signed out. |
+| **Account** | **My account:** your role, what you may edit, and changing your password (your other devices are signed out). **Members** (Owners and Admins): add, edit, turn off/on and delete admin accounts, with search and a role filter. The add/edit dialog sets the username, display name, role, an Editor's sections, and a password (with a Generate button). **Roles & permissions:** what each role may do. |
+
+### Accounts, roles and permissions
+
+Several people can use the admin, each with their own sign-in. Each account has a role:
+
+| Role | May do |
+| --- | --- |
+| **Owner** | Everything, including managing every account. There is always at least one active Owner. |
+| **Admin** | All page content, and managing Editor and Viewer accounts (not Owners or other Admins). |
+| **Editor** | Only the page sections ticked for them: Main, Gallery, Upcoming events, Alternative, Talent and FAQ. |
+| **Viewer** | Sign in and look, but not save. |
+
+Sections someone may not edit appear as **View only** in the sidebar, with every control turned off. The server enforces the same rules: on every save, a section the account may not edit keeps its current value whatever the browser sends, and the account API checks each role rule again. A changed role or permission applies at once. Turning an account off, deleting it or resetting its password signs it out everywhere. Nobody can delete, turn off or change the role of their own account, so you cannot lock yourself out. If you ever do, `npm run setup` makes an account an Owner again.
+
+An older `data/admin.json` with a single account is read as one Owner and saved in the new format the first time it changes (for example at the next sign-in).
 
 YouTube links can be `watch?v=`, `youtu.be/`, `/embed/`, `/shorts/`, `/live/` or playlist links. Any link that contains `list=` becomes a playlist.
 
@@ -176,11 +191,14 @@ tsconfig.json        Ties the three TypeScript projects below together (tsc -b)
 
 shared/              Code used by both the server and the browser
   content.ts           Types for all site content and API replies (Content, SiteEvent, Block, ...)
+  accounts.ts          Roles and permissions: what each role may do, used by the server (to enforce) and the admin (to show)
   youtube.ts           parseYouTube(): reads a YouTube link; the server stores it, the admin explains it
 
 server/              The back end
   server.ts            Routes, login, validation (cleanContent), uploads, static files
-  setup.ts             Creates or replaces the admin account
+  accounts.ts          Reads and writes data/admin.json (and upgrades the old one-account file)
+  setup.ts             Adds an Owner account, or resets one
+  export-static.ts     npm run build:static: the read-only copy for Vercel
   root.ts              Finds the project folder, whether run from server/ or build/server/
 
 src/                 Browser code
@@ -218,7 +236,7 @@ dist/                Built front end (generated, ignored by git). The server ser
 
 data/                Created on first run (ignored by git). BACK THIS UP.
   content.json         All site content
-  admin.json           Admin username and salted password hash (file mode 600)
+  admin.json           Admin accounts: usernames, roles, permissions and salted password hashes (file mode 600)
   uploads/             Images used by the site
   pending/             Public submissions waiting for review (only with ALLOW_SUBMISSIONS=1)
   submissions.json     List of those pending submissions
@@ -288,12 +306,16 @@ All responses are JSON. Admin endpoints need the session cookie, plus an `X-CSRF
 | Method and path | Auth | Description |
 | --- | --- | --- |
 | `GET /api/content` | — | All public content |
-| `GET /api/me` | — | `{ authed, user, csrf }` when signed in, otherwise `{ authed: false, setup }`, where `setup` says whether an admin account exists |
-| `POST /api/login` | — | Body `{ user, password }`. Sets the session cookie and returns `{ user, csrf }`. 5 failed attempts block that address for 15 minutes. |
+| `GET /api/me` | — | `{ authed: true, id, user, name, role, perms, csrf }` when signed in, otherwise `{ authed: false, setup }`, where `setup` says whether any admin account exists |
+| `POST /api/login` | — | Body `{ user, password }`. Sets the session cookie and returns `{ id, user, name, role, perms, csrf }`. A turned-off account gets `403`. 5 failed attempts block that address for 15 minutes. |
 | `POST /api/logout` | — | Ends the session |
-| `PUT /api/admin/content` | admin | Body `{ rev, content }`. Returns `409` if `rev` is not the current revision. Returns the cleaned, saved content. |
+| `PUT /api/admin/content` | a content permission | Body `{ rev, content }`. Returns `409` if `rev` is not the current revision. Sections the account may not edit keep their current value. Returns the cleaned, saved content. Viewers get `403`. |
 | `POST /api/admin/upload` | admin | Body `{ data: "data:image/...;base64,...", name? }`. Returns `{ path: "/uploads/<name>.<ext>" }`. An existing file is never overwritten. |
-| `POST /api/admin/password` | admin | Body `{ current, next }`. `next` must be at least 10 characters. |
+| `POST /api/admin/password` | signed in | Changes your own password. Body `{ current, next }`. `next` must be at least 10 characters. |
+| `GET /api/admin/users` | `accounts` | `{ users: [...] }`: every account, without password hashes |
+| `POST /api/admin/users` | `accounts` | Body `{ user, name?, role, perms?, password, disabled? }`. `perms` is used for Editors only. Admins may create Editors and Viewers only. |
+| `PATCH /api/admin/users/:id` | `accounts` | Any of `{ user, name, role, perms, disabled, password }`; a non-empty `password` resets it. Your own role and on/off state cannot be changed. |
+| `DELETE /api/admin/users/:id` | `accounts` | Deletes an account (not your own, and never the last active Owner) |
 | `POST /api/submissions` | — | **Off unless `ALLOW_SUBMISSIONS=1`.** Body `{ title, artist, event?, consent: true, image }`. Limited to 5 an hour per address and 200 waiting in the queue. |
 | `GET /api/admin/pending` | admin | List of waiting submissions |
 | `GET /api/admin/pending/:id/image` | admin | View a submission's image |

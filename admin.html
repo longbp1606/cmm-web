@@ -26,15 +26,25 @@
   </form>
 </div>
 
-<div id="app" hidden>
-  <header class="topbar">
-    <div class="topbar-in">
+<div id="app" class="admin-shell" hidden>
+  <!-- narrow screens only: the sidebar becomes a drawer opened from here -->
+  <header class="mobilebar">
+    <button class="btn icon-btn" id="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open the section menu">☰</button>
+    <strong class="brand-sm">Admin</strong>
+    <span class="mobile-cur" id="mobile-cur"></span>
+  </header>
+  <aside class="sidebar" id="sidebar" aria-label="Admin menu">
+    <div class="side-head">
       <strong class="brand-sm">Admin</strong>
-      <nav class="tabs" id="tabs" role="tablist" aria-label="Sections"></nav>
-      <a class="btn" href="/" target="_blank" rel="noopener">View site</a>
+      <span class="side-site" id="side-site"></span>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+    <div class="side-foot">
+      <a class="btn" href="/" target="_blank" rel="noopener">View site ↗</a>
       <button class="btn" id="logout" type="button">Sign out</button>
     </div>
-  </header>
+  </aside>
+  <div class="side-scrim" id="side-scrim" hidden></div>
   <main class="admin-main">
     <div id="panels"></div>
   </main>

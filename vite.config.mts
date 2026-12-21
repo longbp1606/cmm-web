@@ -23,11 +23,20 @@ function devBackend(): Plugin {
     name: 'cmm-dev-backend',
     apply: 'serve',
     configureServer(server) {
-      const child = spawn(process.execPath, ['--watch', '--watch-preserve-output', '--watch-path=server', '--watch-path=shared', '--import', 'tsx', 'server/server.ts'], {
-        stdio: 'inherit',
-        env: { ...process.env, PORT: String(API_PORT), HOST: '127.0.0.1' }
-      });
-      const stop = () => { if (!child.killed) child.kill(); };
+      /* The API server starts once Vite is listening, so it can be told Vite's address (the port can differ from 5173 if that one is taken).
+         It then prints the admin link on Vite and sends pages opened on its own port to Vite. */
+      let child: ReturnType<typeof spawn> | undefined;
+      const start = () => {
+        const addr = server.httpServer?.address();
+        const port = addr && typeof addr === 'object' ? addr.port : server.config.server.port;
+        const scheme = server.config.server.https ? 'https' : 'http';
+        child = spawn(process.execPath, ['--watch', '--watch-preserve-output', '--watch-path=server', '--watch-path=shared', '--import', 'tsx', 'server/server.ts'], {
+          stdio: 'inherit',
+          env: { ...process.env, PORT: String(API_PORT), HOST: '127.0.0.1', DEV_FRONTEND: scheme + '://localhost:' + port }
+        });
+      };
+      if (server.httpServer?.listening) start(); else server.httpServer?.once('listening', start);
+      const stop = () => { if (child && !child.killed) child.kill(); };
       server.httpServer?.on('close', stop);
       process.on('exit', stop);
       server.middlewares.use((req, _res, next) => {
@@ -73,8 +82,10 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': API,              // the Host header is kept, so the server's same-origin checks still pass
-      '/uploads': API
+      /* changeOrigin: false keeps the browser's Host header (localhost:5173). On sign-in and saves the server checks that Host
+         matches the Origin header, and refuses the request ("Blocked cross-site request.") if the proxy rewrote it to 127.0.0.1. */
+      '/api': { target: API, changeOrigin: false },
+      '/uploads': { target: API, changeOrigin: false }
     }
   }
 });

@@ -123,6 +123,66 @@ async function main(): Promise<void> {
   r = await call('PUT', '/api/admin/content', { rev: 1, content: {} }); assert.equal(r.status, 401); ok('editing needs login');
   r = await call('POST', '/api/login', { user: 'boss', password: 'wrong' }); assert.equal(r.status, 401); ok('wrong password rejected');
   r = await call('POST', '/api/login', { user: 'boss', password: 'correct horse battery' }); assert.equal(r.status, 200); csrf = r.json.csrf; assert(cookie); ok('login works');
+  assert.equal(r.json.role, 'owner'); assert(r.json.perms.includes('accounts')); ok('the old one-account file signs in as an Owner');
+
+  /* ---------- accounts, roles and permissions ---------- */
+  {
+    /** A second browser: its own cookie and CSRF token. */
+    const browser = async (user: string, password: string) => {
+      let ck = '', tok = '';
+      const go = async (method: string, url: string, body?: unknown): Promise<Reply> => {
+        const res = await fetch(base + url, { method, headers: { 'Content-Type': 'application/json', Cookie: ck, 'X-CSRF-Token': tok }, body: body === undefined ? undefined : JSON.stringify(body) });
+        const sc = res.headers.get('set-cookie'); if (sc && sc.startsWith('sa_session=') && !sc.startsWith('sa_session=;')) ck = sc.split(';')[0]!;
+        let j: unknown = null; try { j = await res.clone().json(); } catch { /* not json */ }
+        return { status: res.status, json: j, res };
+      };
+      const login = await go('POST', '/api/login', { user, password }); tok = login.json?.csrf || '';
+      return { go, login };
+    };
+    const pw = 'a long enough pass';
+    r = await call('POST', '/api/admin/users', { user: 'ed', name: 'Ed', role: 'editor', perms: ['faq', 'accounts'], password: pw }); assert.equal(r.status, 201);
+    const ed = r.json.users.find((u: { user: string }) => u.user === 'ed');
+    assert.deepEqual(ed.perms, ['faq']); assert.equal(JSON.stringify(r.json).includes('hash'), false); ok('owner adds an editor; editors cannot get the accounts permission; hashes never leave the server');
+    r = await call('POST', '/api/admin/users', { user: 'ED', role: 'viewer', password: pw }); assert.equal(r.status, 409);
+    r = await call('POST', '/api/admin/users', { user: 'short', role: 'viewer', password: 'short' }); assert.equal(r.status, 400); ok('usernames are unique and passwords need 10+ characters');
+    const meId: string = (await call('GET', '/api/me')).json.id;
+    r = await call('DELETE', '/api/admin/users/' + meId); assert.equal(r.status, 400);
+    r = await call('PATCH', '/api/admin/users/' + meId, { disabled: true }); assert.equal(r.status, 400);
+    r = await call('PATCH', '/api/admin/users/' + meId, { role: 'viewer' }); assert.equal(r.status, 400); ok('nobody can delete, turn off or demote themselves');
+
+    r = await call('POST', '/api/admin/users', { user: 'adm', role: 'admin', password: pw }); assert.equal(r.status, 201);
+    const adm = await browser('adm', pw); assert.equal(adm.login.status, 200);
+    assert.equal((await adm.go('POST', '/api/admin/users', { user: 'own2', role: 'owner', password: pw })).status, 403);
+    assert.equal((await adm.go('PATCH', '/api/admin/users/' + meId, { name: 'x' })).status, 403);
+    assert.equal((await adm.go('POST', '/api/admin/users', { user: 'vic', role: 'viewer', password: pw })).status, 201); ok('admins manage editors and viewers only, never owners');
+    const admId: string = (await adm.go('GET', '/api/me')).json.id;
+    assert.equal((await adm.go('PATCH', '/api/admin/users/' + admId, { name: 'Ad Min' })).status, 200);
+    assert.equal((await adm.go('PATCH', '/api/admin/users/' + admId, { role: 'owner' })).status, 400); ok('anyone managing accounts can rename themselves, but not promote themselves');
+
+    const edB = await browser('ed', pw); assert.equal(edB.login.status, 200); assert.deepEqual(edB.login.json.perms, ['faq']);
+    assert.equal((await edB.go('GET', '/api/admin/users')).status, 403);
+    const before = (await call('GET', '/api/content')).json;
+    const changed = JSON.parse(JSON.stringify(before)); changed.site.headline = 'Editor was here'; changed.faq[0].q = 'Editor question';
+    r = await edB.go('PUT', '/api/admin/content', { rev: before.rev, content: changed }); assert.equal(r.status, 200);
+    assert.equal(r.json.site.headline, before.site.headline); assert.equal(r.json.faq[0].q, 'Editor question'); ok('an editor saves only the sections they may edit; the rest keeps its value');
+
+    const vic = await browser('vic', pw); const cur = (await call('GET', '/api/content')).json;
+    assert.equal((await vic.go('PUT', '/api/admin/content', { rev: cur.rev, content: cur })).status, 403);
+    assert.equal((await vic.go('POST', '/api/admin/upload', { data: png })).status, 403); ok('a viewer cannot save or upload');
+
+    r = await call('PATCH', '/api/admin/users/' + ed.id, { role: 'editor', perms: ['site'] }); assert.equal(r.status, 200);
+    assert.deepEqual((await edB.go('GET', '/api/me')).json.perms, ['site']); ok('permission changes apply at once, without signing in again');
+    r = await call('PATCH', '/api/admin/users/' + ed.id, { disabled: true }); assert.equal(r.status, 200);
+    assert.equal((await edB.go('GET', '/api/me')).json.authed, false);
+    assert.equal((await browser('ed', pw)).login.status, 403); ok('turning an account off signs it out and blocks sign-in');
+    r = await call('PATCH', '/api/admin/users/' + ed.id, { disabled: false, password: 'a brand new password' }); assert.equal(r.status, 200);
+    assert.equal((await browser('ed', 'a brand new password')).login.status, 200); ok('an owner can turn an account back on and reset its password');
+    r = await call('DELETE', '/api/admin/users/' + ed.id); assert.equal(r.status, 200); assert(!r.json.users.some((u: { id: string }) => u.id === ed.id));
+    assert.equal((await browser('ed', 'a brand new password')).login.status, 401); ok('a deleted account cannot sign in');
+
+    const stored = JSON.parse(fs.readFileSync(path.join(tmp, 'admin.json'), 'utf8'));
+    assert.equal(stored.version, 2); assert.equal(stored.users.find((u: { user: string }) => u.user === 'boss').role, 'owner'); ok('admin.json is upgraded to the accounts format');
+  }
   r = await call('PUT', '/api/admin/content', { rev: 1, content: {} }, { 'X-CSRF-Token': 'nope' }); assert.equal(r.status, 403); ok('bad CSRF token rejected');
   r = await call('PUT', '/api/admin/content', { rev: 1, content: {} }, { Origin: 'http://evil.example' }); assert.equal(r.status, 403); ok('cross-site origin rejected');
   r = await call('POST', '/api/admin/upload', { data: 'data:image/png;base64,' + Buffer.from('<svg onload=alert(1)>').toString('base64') }); assert.equal(r.status, 400); ok('fake image rejected');

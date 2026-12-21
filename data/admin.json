@@ -1,5 +1,17 @@
 {
-  "user": "admin",
-  "salt": "6ad12bdeff98c78e25023c9093face26",
-  "hash": "4902d58c23f8bbdf43488b7f1c5ab3b6505602cd9a68e60f188c30c7b3a7ead665249d868495f4f5dcb3e61b7c38338e9d87921748a76199f781c749067d9688"
+  "version": 2,
+  "users": [
+    {
+      "id": "u-owner",
+      "user": "admin",
+      "name": "",
+      "role": "owner",
+      "perms": [],
+      "disabled": false,
+      "created": "",
+      "lastLogin": "2026-12-21T18:14:19.941Z",
+      "salt": "6ad12bdeff98c78e25023c9093face26",
+      "hash": "4902d58c23f8bbdf43488b7f1c5ab3b6505602cd9a68e60f188c30c7b3a7ead665249d868495f4f5dcb3e61b7c38338e9d87921748a76199f781c749067d9688"
+    }
+  ]
 }

@@ -12,8 +12,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import type {
-  Alt, AltTab, Block, BlockType, BlockWidth, Content, Faq, LinkItem, Piece, Rule, SiteEvent, Talent, TalentItem, Venue
+  Alt, AltTab, Block, BlockType, BlockWidth, Content, Faq, LinkItem, Me, Piece, Rule, SiteEvent, Talent, TalentItem, Venue
 } from '../shared/content';
+import {
+  CONTENT_PERMISSIONS, MIN_PASSWORD, ROLES, USERNAME_RE, canManageRole, effectivePermissions, type Permission, type Role
+} from '../shared/accounts';
+import { activeOwners, hashPw, newId, readAccounts, toMember, withPassword, writeAccounts, type Account } from './accounts';
 import { BLOCK_TYPES } from '../shared/content';
 import { parseYouTube } from '../shared/youtube';
 import { findRoot } from './root';
@@ -34,6 +38,8 @@ const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '127.0.0.1';
 const COOKIE_SECURE = process.env.COOKIE_SECURE === '1';
 const TRUST_PROXY = process.env.TRUST_PROXY === '1';
+/** Set by npm run dev (vite.config.mts): the Vite dev server's address. Pages and the admin are then served by Vite, and this server only answers /api and /uploads. */
+const DEV_FRONTEND = /^https?:\/\/[^/\s]+$/.test(process.env.DEV_FRONTEND || '') ? process.env.DEV_FRONTEND! : '';
 const SESSION_MS = 8 * 60 * 60 * 1000;
 const MAX_IMAGE = 6 * 1024 * 1024;
 
@@ -566,17 +572,39 @@ function pruneUploads(): void {
 }
 
 /* ---------- admin account, sessions, rate limits ---------- */
-type AdminAccount = { user: string; salt: string; hash: string };
-type Session = { user: string; csrf: string; exp: number };
+/** Which parts of the content each content permission covers. */
+const CONTENT_KEYS: Record<typeof CONTENT_PERMISSIONS[number], (keyof Content)[]> = {
+  site: ['site', 'links', 'rules'], gallery: ['pieces'], events: ['events'], alt: ['alt'], talent: ['talent'], faq: ['faq']
+};
+const roleOf = (v: unknown): Role => ((ROLES as readonly unknown[]).includes(v) ? v as Role : 'viewer');
+const pickPerms = (v: unknown): Permission[] => (Array.isArray(v) ? CONTENT_PERMISSIONS.filter((x) => v.includes(x)) : []);
 
-const hashPw = (pw: string, salt: string): Buffer => crypto.scryptSync(pw, salt, 64, { N: 16384, r: 8, p: 1 });
-const getAdmin = (): AdminAccount | null => readJSON<AdminAccount | null>(ADMIN_FILE, null);
-function checkPassword(admin: AdminAccount | null, user: string, pw: string): boolean {
-  const salt = admin ? admin.salt : 'x'.repeat(32);
-  const got = hashPw(String(pw), salt);                       // always hash, so timing does not reveal valid usernames
-  const want = admin ? Buffer.from(admin.hash, 'hex') : Buffer.alloc(64);
-  return !!admin && crypto.timingSafeEqual(got, want) && user === admin.user;
+/** A signed-in browser. It holds only the account id: the account itself is looked up on every request, so a changed role,
+ *  a disabled or a deleted account takes effect at once. */
+type Session = { uid: string; csrf: string; exp: number };
+
+let accounts: Account[] = readAccounts(ADMIN_FILE);
+let accountsStamp = '';
+/** Reloads data/admin.json if it changed on disk (for example after `npm run setup` while the server runs). */
+function syncAccounts(): void {
+  const stamp = fileStamp(ADMIN_FILE);
+  if (stamp === accountsStamp) return;
+  accounts = readAccounts(ADMIN_FILE); accountsStamp = stamp;
 }
+function saveAccounts(): void { writeAccounts(ADMIN_FILE, accounts); accountsStamp = fileStamp(ADMIN_FILE); }
+const hasAccounts = (): boolean => { syncAccounts(); return accounts.length > 0; };
+const findAccount = (uid: string): Account | undefined => accounts.find((a) => a.id === uid);
+const permsOf = (a: Account): Permission[] => effectivePermissions(a.role, a.perms);
+const can = (a: Account, p: Permission): boolean => permsOf(a).includes(p);
+/** Checks a password in constant time, whether or not the account exists, so timing does not reveal valid usernames. */
+function checkPassword(acc: Account | undefined, pw: string): boolean {
+  const got = hashPw(String(pw), acc ? acc.salt : 'x'.repeat(32));
+  const want = acc ? Buffer.from(acc.hash, 'hex') : Buffer.alloc(64);
+  return crypto.timingSafeEqual(got, want) && !!acc;
+}
+/** Signs an account out everywhere, except (optionally) the session that made the change. */
+function endSessions(uid: string, keep?: string): void { for (const [id, v] of sessions) if (v.uid === uid && id !== keep) sessions.delete(id); }
+const meOf = (a: Account, csrf: string): Me => ({ id: a.id, user: a.user, name: a.name, role: a.role, perms: permsOf(a), csrf });
 
 const sessions = new Map<string, Session>();
 function parseCookies(req: http.IncomingMessage): Record<string, string> {
@@ -587,12 +615,15 @@ function parseCookies(req: http.IncomingMessage): Record<string, string> {
   }
   return out;
 }
-function getSession(req: http.IncomingMessage): (Session & { id: string }) | null {
+type LiveSession = Session & { id: string; acc: Account };
+function getSession(req: http.IncomingMessage): LiveSession | null {
   const id = parseCookies(req).sa_session;
   const s = id ? sessions.get(id) : undefined;
   if (!id || !s) return null;
-  if (s.exp < Date.now()) { sessions.delete(id); return null; }
-  return { id, ...s };
+  syncAccounts();
+  const acc = findAccount(s.uid);
+  if (s.exp < Date.now() || !acc || acc.disabled) { sessions.delete(id); return null; }
+  return { id, ...s, acc };
 }
 const cookieAttrs = (): string => 'Path=/; HttpOnly; SameSite=Strict' + (COOKIE_SECURE ? '; Secure' : '');
 
@@ -652,7 +683,7 @@ function checkOrigin(req: http.IncomingMessage): void {
   let host = ''; try { host = new URL(origin).host; } catch { /* bad origin */ }
   if (host !== req.headers.host) throw httpError(403, 'Blocked cross-site request.');
 }
-function requireAdmin(req: http.IncomingMessage): Session & { id: string } {
+function requireAdmin(req: http.IncomingMessage): LiveSession {
   const s = getSession(req);
   if (!s) throw httpError(401, 'Please sign in.');
   if (req.method !== 'GET') {
@@ -674,6 +705,8 @@ const PAGES = new Set(['/', '/upcoming', '/talent', '/alternative']);
 const LEGACY_PAGES: Record<string, string> = { '/index.html': '/', '/upcoming.html': '/upcoming', '/talent.html': '/talent', '/alternative.html': '/alternative' };
 function serveStatic(req: http.IncomingMessage, res: http.ServerResponse, pathname: string): void {
   if (req.method !== 'GET' && req.method !== 'HEAD') throw httpError(405, 'Method not allowed.');
+  /* npm run dev: a page opened on this port would be the last build (or nothing), so send it to the same address on Vite. */
+  if (DEV_FRONTEND && !pathname.startsWith('/uploads/')) { res.writeHead(307, { Location: DEV_FRONTEND + (req.url || '/'), 'Cache-Control': 'no-store' }); res.end(); return; }
   if (pathname === '/admin' || pathname === '/admin/') pathname = '/admin.html';
   /* The public pages are one React app built by Vite. Every page address gets the same small shell (dist/index.html). */
   const clean = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
@@ -705,7 +738,7 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse): Prom
 
   if (p === '/api/me' && method === 'GET') {
     const s = getSession(req);
-    return json(res, 200, s ? { authed: true, user: s.user, csrf: s.csrf } : { authed: false, setup: !!getAdmin() });
+    return json(res, 200, s ? { authed: true, ...meOf(s.acc, s.csrf) } : { authed: false, setup: hasAccounts() });
   }
 
   if (p === '/api/login' && method === 'POST') {
@@ -714,16 +747,19 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse): Prom
     const tries = recent(failures, ip, 15 * 60 * 1000);
     if (tries.length >= 5) throw httpError(429, 'Too many attempts. Try again in 15 minutes.');
     const body = await readBody(req, 4096);
-    const admin = getAdmin();
-    if (!admin) throw httpError(503, 'No admin account yet. Run "npm run setup" on the server.');
-    if (!checkPassword(admin, str(body.user, 60), typeof body.password === 'string' ? body.password.slice(0, 200) : '')) {
+    if (!hasAccounts()) throw httpError(503, 'No admin account yet. Run "npm run setup" on the server.');
+    const name = str(body.user, 60);
+    const acc = accounts.find((a) => a.user === name);
+    if (!checkPassword(acc, typeof body.password === 'string' ? body.password.slice(0, 200) : '')) {
       tries.push(Date.now());
       throw httpError(401, 'Wrong username or password.');
     }
+    if (acc!.disabled) throw httpError(403, 'This account is turned off. Ask an owner or admin to turn it back on.');
     failures.delete(ip);
+    acc!.lastLogin = new Date().toISOString(); saveAccounts();
     const id = rand(32), csrf = rand(24);
-    sessions.set(id, { user: admin.user, csrf, exp: Date.now() + SESSION_MS });
-    return json(res, 200, { user: admin.user, csrf }, { 'Set-Cookie': `sa_session=${id}; Max-Age=${SESSION_MS / 1000}; ${cookieAttrs()}` });
+    sessions.set(id, { uid: acc!.id, csrf, exp: Date.now() + SESSION_MS });
+    return json(res, 200, meOf(acc!, csrf), { 'Set-Cookie': `sa_session=${id}; Max-Age=${SESSION_MS / 1000}; ${cookieAttrs()}` });
   }
 
   if (p === '/api/logout' && method === 'POST') {
@@ -760,14 +796,20 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse): Prom
 
     if (p === '/api/admin/content' && method === 'PUT') {
       const b = await readBody(req, 1024 * 1024);
+      const allowed = permsOf(s.acc);
+      if (!CONTENT_PERMISSIONS.some((x) => allowed.includes(x))) throw httpError(403, 'Your account can look but not save. Ask an owner or admin for editing rights.');
       if (b.rev !== content.rev) throw httpError(409, 'The site was changed somewhere else. Reload to get the latest version.');
-      content = cleanContent(b.content, content.rev + 1);
+      const next = cleanContent(b.content, content.rev + 1);
+      /* Parts this account may not edit keep their current value, whatever the browser sent. */
+      for (const perm of CONTENT_PERMISSIONS) if (!allowed.includes(perm)) for (const key of CONTENT_KEYS[perm]) (next as Record<string, unknown>)[key] = content[key];
+      content = next;
       saveContent();
       pruneUploads();
       return json(res, 200, content);
     }
 
     if (p === '/api/admin/upload' && method === 'POST') {
+      if (!CONTENT_PERMISSIONS.some((x) => can(s.acc, x))) throw httpError(403, 'Your account cannot upload pictures.');
       const b = await readBody(req, 9 * 1024 * 1024);
       const { buf, ext } = decodeImage(b.data);
       const base = (typeof b.name === 'string' ? safeBase(b.name) : '') || rand(12);
@@ -781,6 +823,7 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse): Prom
 
     const m = /^\/api\/admin\/pending\/([a-f0-9]{24})(\/image|\/approve)?$/.exec(p);
     if (m) {
+      if (!can(s.acc, 'gallery')) throw httpError(403, 'Your account cannot change the gallery.');
       const sub = submissions.find((x) => x.id === m[1]);
       if (!sub) throw httpError(404, 'That submission no longer exists.');
       const file = path.join(PENDING, sub.id + '.' + sub.ext);
@@ -809,13 +852,83 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse): Prom
 
     if (p === '/api/admin/password' && method === 'POST') {
       const b = await readBody(req, 4096);
-      const admin = getAdmin();
-      if (!admin || !checkPassword(admin, admin.user, typeof b.current === 'string' ? b.current : '')) throw httpError(403, 'Your current password is not right.');
-      if (typeof b.next !== 'string' || b.next.length < 10) throw httpError(400, 'Use at least 10 characters for the new password.');
-      const salt = rand(16);
-      writeJSON(ADMIN_FILE, { user: admin.user, salt, hash: hashPw(b.next, salt).toString('hex') }, 0o600);
-      for (const [id] of sessions) if (id !== s.id) sessions.delete(id);
+      if (!checkPassword(s.acc, typeof b.current === 'string' ? b.current : '')) throw httpError(403, 'Your current password is not right.');
+      if (typeof b.next !== 'string' || b.next.length < MIN_PASSWORD) throw httpError(400, 'Use at least ' + MIN_PASSWORD + ' characters for the new password.');
+      Object.assign(s.acc, withPassword({}, b.next.slice(0, 200)));
+      saveAccounts();
+      endSessions(s.acc.id, s.id);
       return json(res, 200, { ok: true });
+    }
+
+    /* ---------- accounts (members of the admin) ---------- */
+    if (p === '/api/admin/users' || p.startsWith('/api/admin/users/')) {
+      if (!can(s.acc, 'accounts')) throw httpError(403, 'Your account cannot manage accounts.');
+      const list = (): unknown => ({ users: accounts.map(toMember) });
+      if (p === '/api/admin/users' && method === 'GET') return json(res, 200, list());
+
+      if (p === '/api/admin/users' && method === 'POST') {
+        const b = await readBody(req, 8192);
+        const user = str(b.user, 60);
+        if (!USERNAME_RE.test(user)) throw httpError(400, 'Usernames may use letters, numbers and . _ @ - only.');
+        if (accounts.some((a) => a.user.toLowerCase() === user.toLowerCase())) throw httpError(409, 'That username is taken.');
+        const role = roleOf(b.role);
+        if (!canManageRole(s.acc.role, role)) throw httpError(403, 'You cannot create ' + role + ' accounts.');
+        if (typeof b.password !== 'string' || b.password.length < MIN_PASSWORD) throw httpError(400, 'Use at least ' + MIN_PASSWORD + ' characters for the password.');
+        const acc: Account = withPassword({
+          id: newId(), user, name: str(b.name, 60), role, perms: role === 'editor' ? pickPerms(b.perms) : [],
+          disabled: b.disabled === true, created: new Date().toISOString(), lastLogin: ''
+        }, b.password.slice(0, 200));
+        accounts.push(acc); saveAccounts();
+        return json(res, 201, list());
+      }
+
+      const um = /^\/api\/admin\/users\/([A-Za-z0-9_-]{1,40})$/.exec(p);
+      const target = um ? findAccount(um[1]!) : undefined;
+      if (!um || !target) throw httpError(404, 'That account no longer exists.');
+      const self = target.id === s.acc.id;
+      /* Anyone who manages accounts may edit their own name, username and password; their role and on/off state are refused below. */
+      if (!self && !canManageRole(s.acc.role, target.role)) throw httpError(403, 'You cannot change ' + target.role + ' accounts.');
+
+      if (method === 'PATCH') {
+        const b = await readBody(req, 8192);
+        const next: Account = { ...target };
+        if (b.user !== undefined) {
+          const user = str(b.user, 60);
+          if (!USERNAME_RE.test(user)) throw httpError(400, 'Usernames may use letters, numbers and . _ @ - only.');
+          if (accounts.some((a) => a.id !== target.id && a.user.toLowerCase() === user.toLowerCase())) throw httpError(409, 'That username is taken.');
+          next.user = user;
+        }
+        if (b.name !== undefined) next.name = str(b.name, 60);
+        if (b.role !== undefined) {
+          next.role = roleOf(b.role);
+          if (self && next.role !== target.role) throw httpError(400, 'You cannot change your own role.');
+          if (!canManageRole(s.acc.role, next.role)) throw httpError(403, 'You cannot give the ' + next.role + ' role.');
+        }
+        if (b.perms !== undefined || b.role !== undefined) next.perms = next.role === 'editor' ? pickPerms(b.perms !== undefined ? b.perms : target.perms) : [];
+        if (b.disabled !== undefined) {
+          if (self && b.disabled === true) throw httpError(400, 'You cannot turn off your own account.');
+          next.disabled = b.disabled === true;
+        }
+        let reset = false;
+        if (b.password !== undefined && b.password !== '') {
+          if (typeof b.password !== 'string' || b.password.length < MIN_PASSWORD) throw httpError(400, 'Use at least ' + MIN_PASSWORD + ' characters for the password.');
+          Object.assign(next, withPassword({}, b.password.slice(0, 200))); reset = true;
+        }
+        const after = accounts.map((a) => (a.id === target.id ? next : a));
+        if (!activeOwners(after).length) throw httpError(400, 'Keep at least one active owner.');
+        accounts = after; saveAccounts();
+        if (next.disabled || reset) endSessions(target.id, self ? s.id : undefined);
+        return json(res, 200, list());
+      }
+
+      if (method === 'DELETE') {
+        if (self) throw httpError(400, 'You cannot delete your own account.');
+        const after = accounts.filter((a) => a.id !== target.id);
+        if (!activeOwners(after).length) throw httpError(400, 'Keep at least one active owner.');
+        accounts = after; saveAccounts(); endSessions(target.id);
+        return json(res, 200, list());
+      }
+      throw httpError(405, 'Method not allowed.');
     }
 
     throw httpError(404, 'Not found.');
@@ -837,8 +950,13 @@ export const server = http.createServer(async (req, res) => {
 
 if (require.main === module) {
   server.listen(PORT, HOST, () => {
+    if (DEV_FRONTEND) {
+      console.log(`API for the dev server running at http://${HOST}:${PORT} (pages opened here go to ${DEV_FRONTEND})`);
+      console.log(hasAccounts() ? `Admin sign-in: ${DEV_FRONTEND}/admin` : 'No admin account yet. Run: npm run setup');
+      return;
+    }
     console.log(`Community MikoMask running at http://${HOST}:${PORT}`);
-    console.log(getAdmin() ? `Admin sign-in: http://${HOST}:${PORT}/admin` : 'No admin account yet. Run: npm run setup');
+    console.log(hasAccounts() ? `Admin sign-in: http://${HOST}:${PORT}/admin` : 'No admin account yet. Run: npm run setup');
     if (!fs.existsSync(path.join(PUBLIC, 'index.html'))) console.log('The front end is not built yet, so only the API works. Run: npm install && npm run build');
   });
 }
