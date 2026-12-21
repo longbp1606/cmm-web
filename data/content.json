@@ -1,0 +1,1269 @@
+{
+  "rev": 72,
+  "site": {
+    "name": "Community MikoMask",
+    "eyebrow": "Unofficial fan community · hololive-inspired",
+    "headline": "A sky-blue stage for everything fans make",
+    "lead": "Community MikoMask (CMM) is a Vietnam based fan community dedicated to celebrating and supporting Hololive and its talents. Founded on April 30, 2024, CMM was created as a space where passionate fans can come together to share their love for Hololive, connect with fellow enthusiasts, and support their oshis in meaningful and respectful ways.\n\nOur core mission is to cultivate a welcoming, joyful, and inclusive environment for all members. As a non-profit community, all our activities and events are driven by genuine passion rather than commercial goals. We are committed to promoting positivity, creativity, and unity within the fandom, while honoring the spirit and values of the Hololive community.",
+    "footer": "Community MikoMask is an unofficial fan project.\nIt is not affiliated with or endorsed by COVER Corp. or hololive production.\nAll names and trademarks belong to their owners.",
+    "heroImage": "",
+    "bgMain": "/uploads/78bd54d3f2e5b543f28d7e75.jpg",
+    "bgCalendar": "/uploads/215f7bce02fb30baf8dd08e2.png",
+    "bgCommunity": "",
+    "bgVeil": 70
+  },
+  "events": [
+    {
+      "id": "e1",
+      "title": "2nd Meet up",
+      "desc": "Meet up",
+      "start": "2024-07-21T13:00:00.000Z",
+      "place": "Offline",
+      "link": ""
+    },
+    {
+      "id": "e2",
+      "title": "AyaFubumi Watch Party",
+      "desc": "Two hours of drawing with a shared theme. All skill levels.",
+      "start": "2027-02-13T09:00:00.000Z",
+      "place": "Offline",
+      "link": "http://127.0.0.1:3000/alternative"
+    },
+    {
+      "id": "e3",
+      "title": "1st Meet up",
+      "desc": "Meet up",
+      "start": "2024-04-30T08:00:00.000Z",
+      "place": "Offline",
+      "link": ""
+    }
+  ],
+  "pieces": [
+    {
+      "id": "pu1ez6zjt",
+      "title": "Photo",
+      "artist": "",
+      "event": "",
+      "date": "2026-12-21",
+      "likes": 0,
+      "image": "",
+      "highlight": false
+    },
+    {
+      "id": "p7xlkx0df",
+      "title": "Photo",
+      "artist": "",
+      "event": "",
+      "date": "2026-12-21",
+      "likes": 0,
+      "image": "",
+      "highlight": false
+    },
+    {
+      "id": "po112qtlx",
+      "title": "Photo",
+      "artist": "",
+      "event": "",
+      "date": "2026-12-21",
+      "likes": 0,
+      "image": "",
+      "highlight": false
+    },
+    {
+      "id": "pbcr1ozbf",
+      "title": "Photo",
+      "artist": "",
+      "event": "",
+      "date": "2026-12-21",
+      "likes": 0,
+      "image": "",
+      "highlight": false
+    },
+    {
+      "id": "poneeby6i",
+      "title": "Photo",
+      "artist": "",
+      "event": "",
+      "date": "2026-12-21",
+      "likes": 0,
+      "image": "",
+      "highlight": false
+    },
+    {
+      "id": "py4toq1tq",
+      "title": "Photo",
+      "artist": "",
+      "event": "",
+      "date": "2026-12-21",
+      "likes": 0,
+      "image": "",
+      "highlight": false
+    },
+    {
+      "id": "phqzdy9f3",
+      "title": "Photo",
+      "artist": "",
+      "event": "",
+      "date": "2026-12-21",
+      "likes": 0,
+      "image": "",
+      "highlight": false
+    },
+    {
+      "id": "pwbwpg7y5",
+      "title": "Photo",
+      "artist": "",
+      "event": "",
+      "date": "2026-12-21",
+      "likes": 0,
+      "image": "",
+      "highlight": false
+    },
+    {
+      "id": "pah36dk2f",
+      "title": "Photo",
+      "artist": "",
+      "event": "",
+      "date": "2026-12-21",
+      "likes": 0,
+      "image": "",
+      "highlight": false
+    },
+    {
+      "id": "poc6lspci",
+      "title": "Photo",
+      "artist": "",
+      "event": "",
+      "date": "2026-12-21",
+      "likes": 0,
+      "image": "",
+      "highlight": false
+    },
+    {
+      "id": "p1bs5dhp9",
+      "title": "Photo",
+      "artist": "",
+      "event": "",
+      "date": "2026-12-21",
+      "likes": 0,
+      "image": "",
+      "highlight": false
+    },
+    {
+      "id": "p1",
+      "title": "Untitled",
+      "artist": "",
+      "event": "e3",
+      "date": "2024-04-30",
+      "likes": 212,
+      "image": "/uploads/fed896693d91d6dc25b621fa.jpg",
+      "highlight": false
+    },
+    {
+      "id": "p2",
+      "title": "Untitled",
+      "artist": "",
+      "event": "e3",
+      "date": "2024-04-30",
+      "likes": 148,
+      "image": "/uploads/06abc4314a7cbd0fa396ea46.jpg",
+      "highlight": false
+    },
+    {
+      "id": "p3",
+      "title": "Stream highlight reel, vol. 3",
+      "artist": "cutroom_ah",
+      "event": "e1",
+      "date": "2024-07-21",
+      "likes": 96,
+      "image": "/uploads/b042cee30085bff3e5bf499f.jpg",
+      "highlight": false
+    },
+    {
+      "id": "p4",
+      "title": "Felt plush of a sleepy fox",
+      "artist": "wool_and_wire",
+      "event": "",
+      "date": "2026-12-09",
+      "likes": 187,
+      "image": "",
+      "highlight": false
+    },
+    {
+      "id": "p5",
+      "title": "Rainy window, late shift",
+      "artist": "soba.sketch",
+      "event": "",
+      "date": "2026-12-07",
+      "likes": 233,
+      "image": "",
+      "highlight": false
+    },
+    {
+      "id": "p6",
+      "title": "Starlight stage costume build",
+      "artist": "nami_makes",
+      "event": "",
+      "date": "2026-12-05",
+      "likes": 121,
+      "image": "",
+      "highlight": false
+    },
+    {
+      "id": "p7",
+      "title": "Birthday countdown montage",
+      "artist": "framegarden",
+      "event": "",
+      "date": "2026-12-03",
+      "likes": 74,
+      "image": "",
+      "highlight": false
+    },
+    {
+      "id": "p8",
+      "title": "Resin charm set",
+      "artist": "tiny_kiln",
+      "event": "",
+      "date": "2026-12-01",
+      "likes": 65,
+      "image": "",
+      "highlight": false
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "title": "Chat server",
+      "desc": "Daily talk, stream reactions and art feedback.",
+      "value": "chat.example/starlit"
+    },
+    {
+      "id": "l2",
+      "title": "Social feed",
+      "desc": "Weekly highlights and event reminders.",
+      "value": "@starlitannex"
+    },
+    {
+      "id": "l3",
+      "title": "Newsletter",
+      "desc": "One short email a month with new pieces.",
+      "value": "news.example/starlit"
+    }
+  ],
+  "rules": [
+    {
+      "id": "r1",
+      "title": "Be kind",
+      "text": "Critique the work, never the person."
+    },
+    {
+      "id": "r2",
+      "title": "Credit makers",
+      "text": "Name the artist and link the source."
+    },
+    {
+      "id": "r3",
+      "title": "Respect talents",
+      "text": "No harassment, leaks or private info about streamers or fans."
+    },
+    {
+      "id": "r4",
+      "title": "Keep it fan-made",
+      "text": "No reposting official material as your own."
+    }
+  ],
+  "faq": [
+    {
+      "id": "f1",
+      "q": "Ibéo là thằng con cặc?",
+      "a": "yes"
+    }
+  ],
+  "alt": {
+    "brand": "AyaFubuMi 1st Live",
+    "doors": "2027-02-13T16:00",
+    "start": "2027-02-13T16:30",
+    "end": "2027-02-14T18:30",
+    "tzOffset": "+08:00",
+    "tzLabel": "Vietnam",
+    "venues": [
+      {
+        "id": "vf56f41f137",
+        "name": "Day 1: UC Cafe Space",
+        "mapUrl": "https://maps.app.goo.gl/hCXm1UgiG671UwULA"
+      },
+      {
+        "id": "vsp5uoyzp",
+        "name": "Day 2: NEST CAFE by LightHub",
+        "mapUrl": "https://maps.app.goo.gl/QhirPQat3bQwm7bbA"
+      }
+    ],
+    "venue": "Day 1: UC Cafe Space",
+    "mapUrl": "https://maps.app.goo.gl/hCXm1UgiG671UwULA",
+    "footer": "Community MikoMask is an unofficial fan-made event page. It is not affiliated with, endorsed by or connected to COVER Corp. or hololive production.",
+    "tabs": [
+      {
+        "id": "start",
+        "label": "Start",
+        "bg": "/uploads/ed4ac89993291849a304852c.jpg",
+        "bgY": 23,
+        "veil": 60,
+        "blocks": [
+          {
+            "id": "b984a64e78a",
+            "type": "hero",
+            "width": "left",
+            "title": "Hyakka Ryoran AyaFubuMi",
+            "tagline": "Community MikoMask Watch Party",
+            "lead": "AyaFubuMi 1st Live \"Hyakka Ryoran AyaFubuMi\" will be held at ARIAKE ARENA on February 13 and 14, 2027 (JST) !"
+          },
+          {
+            "id": "bc81617a584",
+            "type": "button",
+            "width": "left",
+            "label": "Register to join",
+            "style": "primary",
+            "note": "",
+            "tab": "",
+            "url": ""
+          },
+          {
+            "id": "bc712a3a1be",
+            "type": "countdown",
+            "width": "left",
+            "label": "Doors open in"
+          }
+        ]
+      },
+      {
+        "id": "about",
+        "label": "About",
+        "bg": "",
+        "bgY": 50,
+        "veil": 60,
+        "blocks": [
+          {
+            "id": "b1e579f04dd",
+            "type": "heading",
+            "width": "full",
+            "text": "Celerating Ayafubumi Live",
+            "sub": "",
+            "level": "big"
+          },
+          {
+            "id": "bed5c34e4ba",
+            "type": "eventinfo",
+            "width": "right"
+          },
+          {
+            "id": "b7c531ad21f",
+            "type": "text",
+            "width": "full",
+            "text": "Everyone who joins will able to go both day.",
+            "style": "note"
+          }
+        ]
+      },
+      {
+        "id": "guests",
+        "label": "Guests",
+        "bg": "",
+        "bgY": 50,
+        "veil": 60,
+        "blocks": [
+          {
+            "id": "b784531c092",
+            "type": "heading",
+            "width": "full",
+            "text": "Guest stars",
+            "sub": "The full lineup is announced closer to the date.",
+            "level": "big"
+          },
+          {
+            "id": "bfc0fa02348",
+            "type": "cards",
+            "width": "full",
+            "items": [
+              {
+                "id": "xcff1320cc5",
+                "title": "Nakiri Ayame",
+                "text": "Main performer",
+                "image": "/uploads/63b43200f1571d7b173e7ae4.png"
+              },
+              {
+                "id": "xcd8b3c9e8b",
+                "title": "Ookami Mio",
+                "text": "Main performer",
+                "image": "/uploads/5890722881544a1786dc852f.png"
+              },
+              {
+                "id": "x900d11b286",
+                "title": "Shirikami Fubuki",
+                "text": "Main performer",
+                "image": "/uploads/083c54ffa1534b59b41500bf.png"
+              }
+            ],
+            "bullets": false
+          }
+        ]
+      },
+      {
+        "id": "register",
+        "label": "Register",
+        "bg": "",
+        "bgY": 50,
+        "veil": 60,
+        "blocks": [
+          {
+            "id": "b2c42d813ae",
+            "type": "heading",
+            "width": "left",
+            "text": "See you on the 13th!",
+            "sub": "",
+            "level": "big"
+          },
+          {
+            "id": "b16e4404c60",
+            "type": "button",
+            "width": "left",
+            "label": "Register now",
+            "style": "big",
+            "note": "Registration button will appear once it open",
+            "tab": "",
+            "url": ""
+          },
+          {
+            "id": "b8ef5b71e73",
+            "type": "heading",
+            "width": "right",
+            "text": "Rules",
+            "sub": "",
+            "level": "small"
+          },
+          {
+            "id": "b773f5beb58",
+            "type": "list",
+            "width": "right",
+            "items": [
+              {
+                "id": "r1483c09b7d",
+                "text": "Be kind. Everyone here is a fan like you."
+              },
+              {
+                "id": "r23aa0eda9e",
+                "text": "Register first. Only registered guests can enter."
+              },
+              {
+                "id": "r87dbc05d1c",
+                "text": "The venue closes at 7:30 PM"
+              },
+              {
+                "id": "i4",
+                "text": "Have fun and look after each other."
+              }
+            ],
+            "style": "number"
+          }
+        ]
+      }
+    ]
+  },
+  "talent": {
+    "title": "Talent",
+    "intro": "Pick a name to watch their videos. Playlists have a Shuffle button and start on a random video each time the page loads.",
+    "items": [
+      {
+        "id": "tl-tokino-sora",
+        "name": "Tokino Sora",
+        "generation": "Generation 0",
+        "birthday": "2017-05-15",
+        "bio": "",
+        "image": "/uploads/tokino-sora-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUp6993wxpyDPHUpavwDFqgg",
+        "kind": "playlist",
+        "vid": "UUp6993wxpyDPHUpavwDFqgg"
+      },
+      {
+        "id": "tl-roboco-san",
+        "name": "Roboco-san",
+        "generation": "Generation 0",
+        "birthday": "2018-05-23",
+        "bio": "",
+        "image": "/uploads/roboco-san-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUDqI2jOz0weumE8s7paEk6g",
+        "kind": "playlist",
+        "vid": "UUDqI2jOz0weumE8s7paEk6g"
+      },
+      {
+        "id": "tl1",
+        "name": "Sui-chan",
+        "generation": "Generation 0",
+        "birthday": "2018-03-22",
+        "bio": "suichan wa",
+        "image": "/uploads/suisei-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=PLAo9RlHR2tDZwddeEyp9nTfpaFB58DrXd",
+        "kind": "playlist",
+        "vid": "PLAo9RlHR2tDZwddeEyp9nTfpaFB58DrXd"
+      },
+      {
+        "id": "tl-sakuramiko",
+        "name": "Sakura Miko",
+        "generation": "Generation 0",
+        "birthday": "2018-03-05",
+        "bio": "",
+        "image": "/uploads/sakuramiko-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UU-hM6YJuNYVAmUWxeIr9FeA",
+        "kind": "playlist",
+        "vid": "UU-hM6YJuNYVAmUWxeIr9FeA"
+      },
+      {
+        "id": "tl-azki",
+        "name": "AZKi",
+        "generation": "Generation 0",
+        "birthday": "2018-07-01",
+        "bio": "",
+        "image": "/uploads/azki-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UU0TXe_LYZ4scaW2XMyi5_kw",
+        "kind": "playlist",
+        "vid": "UU0TXe_LYZ4scaW2XMyi5_kw"
+      },
+      {
+        "id": "tl-aki-rosenthal",
+        "name": "Aki Rosenthal",
+        "generation": "Generation 1",
+        "birthday": "2018-02-17",
+        "bio": "",
+        "image": "/uploads/aki-rosenthal-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUFTLzh12_nrtzqBPsTCqenA",
+        "kind": "playlist",
+        "vid": "UUFTLzh12_nrtzqBPsTCqenA"
+      },
+      {
+        "id": "tl-shirakami-fubuki",
+        "name": "Shirakami Fubuki",
+        "generation": "Generation 1",
+        "birthday": "2018-10-05",
+        "bio": "",
+        "image": "/uploads/shirakami-fubuki-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUdn5BQ06XqgXoAxIhbqw5Rg",
+        "kind": "playlist",
+        "vid": "UUdn5BQ06XqgXoAxIhbqw5Rg"
+      },
+      {
+        "id": "tl-natsuiro-matsuri",
+        "name": "Natsuiro Matsuri",
+        "generation": "Generation 1",
+        "birthday": "2018-07-22",
+        "bio": "",
+        "image": "/uploads/natsuiro-matsuri-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUQ0UDLQCjY0rmuxCDE38FGg",
+        "kind": "playlist",
+        "vid": "UUQ0UDLQCjY0rmuxCDE38FGg"
+      },
+      {
+        "id": "tl-akai-haato",
+        "name": "Akai Haato",
+        "generation": "Generation 1",
+        "birthday": "2018-08-10",
+        "bio": "",
+        "image": "/uploads/akai-haato-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UU1CfXB_kRs3C-zaeTG3oGyg",
+        "kind": "playlist",
+        "vid": "UU1CfXB_kRs3C-zaeTG3oGyg"
+      },
+      {
+        "id": "tl-nakiri-ayame",
+        "name": "Nakiri Ayame",
+        "generation": "Generation 2",
+        "birthday": "2018-12-13",
+        "bio": "",
+        "image": "/uploads/nakiri-ayame-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UU7fk0CB07ly8oSl0aqKkqFg",
+        "kind": "playlist",
+        "vid": "UU7fk0CB07ly8oSl0aqKkqFg"
+      },
+      {
+        "id": "tl-yuzuki-choco",
+        "name": "Yuzuki Choco",
+        "generation": "Generation 2",
+        "birthday": "2018-02-14",
+        "bio": "",
+        "image": "/uploads/yuzuki-choco-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UU1suqwovbL1kzsoaZgFZLKg",
+        "kind": "playlist",
+        "vid": "UU1suqwovbL1kzsoaZgFZLKg"
+      },
+      {
+        "id": "tl-oozora-subaru",
+        "name": "Oozora Subaru",
+        "generation": "Generation 2",
+        "birthday": "2018-07-02",
+        "bio": "",
+        "image": "/uploads/oozora-subaru-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUvzGlP9oQwU--Y0r9id_jnA",
+        "kind": "playlist",
+        "vid": "UUvzGlP9oQwU--Y0r9id_jnA"
+      },
+      {
+        "id": "tl-ookami-mio",
+        "name": "Ookami Mio",
+        "generation": "GAMERS",
+        "birthday": "2018-08-20",
+        "bio": "",
+        "image": "/uploads/ookami-mio-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUp-5t9SrOQwXMU7iIjQfARg",
+        "kind": "playlist",
+        "vid": "UUp-5t9SrOQwXMU7iIjQfARg"
+      },
+      {
+        "id": "tl-nekomata-okayu",
+        "name": "Nekomata Okayu",
+        "generation": "GAMERS",
+        "birthday": "2019-02-22",
+        "bio": "",
+        "image": "/uploads/nekomata-okayu-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUvaTdHTWBGv3MKj3KVqJVCw",
+        "kind": "playlist",
+        "vid": "UUvaTdHTWBGv3MKj3KVqJVCw"
+      },
+      {
+        "id": "tl-inugami-korone",
+        "name": "Inugami Korone",
+        "generation": "GAMERS",
+        "birthday": "2019-10-01",
+        "bio": "",
+        "image": "/uploads/inugami-korone-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUhAnqc_AY5_I3Px5dig3X1Q",
+        "kind": "playlist",
+        "vid": "UUhAnqc_AY5_I3Px5dig3X1Q"
+      },
+      {
+        "id": "tl-usada-pekora",
+        "name": "Usada Pekora",
+        "generation": "Generation 3",
+        "birthday": "2019-01-12",
+        "bio": "",
+        "image": "/uploads/usada-pekora-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UU1DCedRgGHBdm81E1llLhOQ",
+        "kind": "playlist",
+        "vid": "UU1DCedRgGHBdm81E1llLhOQ"
+      },
+      {
+        "id": "tl-shiranui-flare",
+        "name": "Shiranui Flare",
+        "generation": "Generation 3",
+        "birthday": "2019-04-02",
+        "bio": "",
+        "image": "/uploads/shiranui-flare-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUvInZx9h3jC2JzsIzoOebWg",
+        "kind": "playlist",
+        "vid": "UUvInZx9h3jC2JzsIzoOebWg"
+      },
+      {
+        "id": "tl-shirogane-noel",
+        "name": "Shirogane Noel",
+        "generation": "Generation 3",
+        "birthday": "2019-11-24",
+        "bio": "",
+        "image": "/uploads/shirogane-noel-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUdyqAaZDKHXg4Ahi7VENThQ",
+        "kind": "playlist",
+        "vid": "UUdyqAaZDKHXg4Ahi7VENThQ"
+      },
+      {
+        "id": "tl-houshou-marine",
+        "name": "Houshou Marine",
+        "generation": "Generation 3",
+        "birthday": "2019-07-30",
+        "bio": "",
+        "image": "/uploads/houshou-marine-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUCzUftO8KOVkV4wQG1vkUvg",
+        "kind": "playlist",
+        "vid": "UUCzUftO8KOVkV4wQG1vkUvg"
+      },
+      {
+        "id": "tl-tsunomaki-watame",
+        "name": "Tsunomaki Watame",
+        "generation": "Generation 4",
+        "birthday": "2019-06-06",
+        "bio": "",
+        "image": "/uploads/tsunomaki-watame-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUqm3BQLlJfvkTsX_hvm0UmA",
+        "kind": "playlist",
+        "vid": "UUqm3BQLlJfvkTsX_hvm0UmA"
+      },
+      {
+        "id": "tl-tokoyami-towa",
+        "name": "Tokoyami Towa",
+        "generation": "Generation 4",
+        "birthday": "2020-08-08",
+        "bio": "",
+        "image": "/uploads/tokoyami-towa-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UU1uv2Oq6kNxgATlCiez59hw",
+        "kind": "playlist",
+        "vid": "UU1uv2Oq6kNxgATlCiez59hw"
+      },
+      {
+        "id": "tl-himemori-luna",
+        "name": "Himemori Luna",
+        "generation": "Generation 4",
+        "birthday": "2020-10-10",
+        "bio": "",
+        "image": "/uploads/himemori-luna-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUa9Y57gfeY0Zro_noHRVrnw",
+        "kind": "playlist",
+        "vid": "UUa9Y57gfeY0Zro_noHRVrnw"
+      },
+      {
+        "id": "tl-ayunda-risu",
+        "name": "Ayunda Risu",
+        "generation": "AREA 15",
+        "birthday": "2020-01-15",
+        "bio": "",
+        "image": "/uploads/ayunda-risu-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUOyYb1c43VlX9rc_lT6NKQw",
+        "kind": "playlist",
+        "vid": "UUOyYb1c43VlX9rc_lT6NKQw"
+      },
+      {
+        "id": "tl-moona-hoshinova",
+        "name": "Moona Hoshinova",
+        "generation": "AREA 15",
+        "birthday": "2020-02-15",
+        "bio": "",
+        "image": "/uploads/moona-hoshinova-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUP0BspO_AMEe3aQqqpo89Dg",
+        "kind": "playlist",
+        "vid": "UUP0BspO_AMEe3aQqqpo89Dg"
+      },
+      {
+        "id": "tl-airani-iofifteen",
+        "name": "Airani Iofifteen",
+        "generation": "AREA 15",
+        "birthday": "2020-07-15",
+        "bio": "",
+        "image": "/uploads/airani-iofifteen-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUAoy6rzhSf4ydcYjJw3WoVg",
+        "kind": "playlist",
+        "vid": "UUAoy6rzhSf4ydcYjJw3WoVg"
+      },
+      {
+        "id": "tl-yukihana-lamy",
+        "name": "Yukihana Lamy",
+        "generation": "Generation 5",
+        "birthday": "2020-11-15",
+        "bio": "",
+        "image": "/uploads/yukihana-lamy-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUFKOVgVbGmX65RxO3EtH3iw",
+        "kind": "playlist",
+        "vid": "UUFKOVgVbGmX65RxO3EtH3iw"
+      },
+      {
+        "id": "tl-momosuzu-nene",
+        "name": "Momosuzu Nene",
+        "generation": "Generation 5",
+        "birthday": "2020-03-02",
+        "bio": "",
+        "image": "/uploads/momosuzu-nene-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUAWSyEs_Io8MtpY3m-zqILA",
+        "kind": "playlist",
+        "vid": "UUAWSyEs_Io8MtpY3m-zqILA"
+      },
+      {
+        "id": "tl-shishiro-botan",
+        "name": "Shishiro Botan",
+        "generation": "Generation 5",
+        "birthday": "2020-09-08",
+        "bio": "",
+        "image": "/uploads/shishiro-botan-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUUKD-uaobj9jiqB-VXt71mA",
+        "kind": "playlist",
+        "vid": "UUUKD-uaobj9jiqB-VXt71mA"
+      },
+      {
+        "id": "tl-omaru-polka",
+        "name": "Omaru Polka",
+        "generation": "Generation 5",
+        "birthday": "2020-01-30",
+        "bio": "",
+        "image": "/uploads/omaru-polka-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUK9V2B22uJYu3N7eR_BT9QA",
+        "kind": "playlist",
+        "vid": "UUK9V2B22uJYu3N7eR_BT9QA"
+      },
+      {
+        "id": "tl-mori-calliope",
+        "name": "Mori Calliope",
+        "generation": "Myth",
+        "birthday": "2020-04-04",
+        "bio": "",
+        "image": "/uploads/mori-calliope-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUL_qhgtOy0dy1Agp8vkySQg",
+        "kind": "playlist",
+        "vid": "UUL_qhgtOy0dy1Agp8vkySQg"
+      },
+      {
+        "id": "tl-takanashi-kiara",
+        "name": "Takanashi Kiara",
+        "generation": "Myth",
+        "birthday": "2020-07-06",
+        "bio": "",
+        "image": "/uploads/takanashi-kiara-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUHsx4Hqa-1ORjQTh9TYDhww",
+        "kind": "playlist",
+        "vid": "UUHsx4Hqa-1ORjQTh9TYDhww"
+      },
+      {
+        "id": "tl-ninomae-inanis",
+        "name": "Ninomae Ina'nis",
+        "generation": "Myth",
+        "birthday": "2020-05-20",
+        "bio": "",
+        "image": "/uploads/ninomae-inanis-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUMwGHR0BTZuLsmjY_NT5Pwg",
+        "kind": "playlist",
+        "vid": "UUMwGHR0BTZuLsmjY_NT5Pwg"
+      },
+      {
+        "id": "tl-watson-amelia",
+        "name": "Watson Amelia",
+        "generation": "Myth",
+        "birthday": "2020-01-06",
+        "bio": "",
+        "image": "/uploads/watson-amelia-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUyl1z3jo3XHR1riLFKG5UAg",
+        "kind": "playlist",
+        "vid": "UUyl1z3jo3XHR1riLFKG5UAg"
+      },
+      {
+        "id": "tl-kureiji-ollie",
+        "name": "Kureiji Ollie",
+        "generation": "holoro",
+        "birthday": "2020-10-13",
+        "bio": "",
+        "image": "/uploads/kureiji-ollie-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUYz_5n-uDuChHtLo7My1HnQ",
+        "kind": "playlist",
+        "vid": "UUYz_5n-uDuChHtLo7My1HnQ"
+      },
+      {
+        "id": "tl-anya-melfissa",
+        "name": "Anya Melfissa",
+        "generation": "holoro",
+        "birthday": "2020-03-12",
+        "bio": "",
+        "image": "/uploads/anya-melfissa-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UU727SQYUvx5pDDGQpTICNWg",
+        "kind": "playlist",
+        "vid": "UU727SQYUvx5pDDGQpTICNWg"
+      },
+      {
+        "id": "tl-pavolia-reine",
+        "name": "Pavolia Reine",
+        "generation": "holoro",
+        "birthday": "2020-09-09",
+        "bio": "",
+        "image": "/uploads/pavolia-reine-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUhgTyjG-pdNvxxhdsXfHQ5Q",
+        "kind": "playlist",
+        "vid": "UUhgTyjG-pdNvxxhdsXfHQ5Q"
+      },
+      {
+        "id": "tl-irys",
+        "name": "IRyS",
+        "generation": "Promise",
+        "birthday": "2021-03-07",
+        "bio": "",
+        "image": "/uploads/irys-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UU8rcEBzJSleTkf_-agPM20g",
+        "kind": "playlist",
+        "vid": "UU8rcEBzJSleTkf_-agPM20g"
+      },
+      {
+        "id": "tl-ouro-kronii",
+        "name": "Ouro Kronii",
+        "generation": "Promise",
+        "birthday": "2021-03-14",
+        "bio": "",
+        "image": "/uploads/ouro-kronii-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUmbs8T6MWqUHP1tIQvSgKrg",
+        "kind": "playlist",
+        "vid": "UUmbs8T6MWqUHP1tIQvSgKrg"
+      },
+      {
+        "id": "tl-hakos-baelz",
+        "name": "Hakos Baelz",
+        "generation": "Promise",
+        "birthday": "2020-02-29",
+        "bio": "",
+        "image": "/uploads/hakos-baelz-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUgmPnx-EEeOrZSg5Tiw7ZRQ",
+        "kind": "playlist",
+        "vid": "UUgmPnx-EEeOrZSg5Tiw7ZRQ"
+      },
+      {
+        "id": "tl-la-darknesss",
+        "name": "La+ Darknesss",
+        "generation": "holoX",
+        "birthday": "2021-05-25",
+        "bio": "",
+        "image": "/uploads/la-darknesss-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUENwRMx5Yh42zWpzURebzTw",
+        "kind": "playlist",
+        "vid": "UUENwRMx5Yh42zWpzURebzTw"
+      },
+      {
+        "id": "tl-takane-lui",
+        "name": "Takane Lui",
+        "generation": "holoX",
+        "birthday": "2021-06-11",
+        "bio": "",
+        "image": "/uploads/takane-lui-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUs9_O1tRPMQTHQ-N_L6FU2g",
+        "kind": "playlist",
+        "vid": "UUs9_O1tRPMQTHQ-N_L6FU2g"
+      },
+      {
+        "id": "tl-hakui-koyori",
+        "name": "Hakui Koyori",
+        "generation": "holoX",
+        "birthday": "2021-03-15",
+        "bio": "",
+        "image": "/uploads/hakui-koyori-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UU6eWCld0KwmyHFbAqK3V-Rw",
+        "kind": "playlist",
+        "vid": "UU6eWCld0KwmyHFbAqK3V-Rw"
+      },
+      {
+        "id": "tl-sakamata-chloe",
+        "name": "Sakamata Chloe",
+        "generation": "holoX",
+        "birthday": "2021-05-18",
+        "bio": "",
+        "image": "/uploads/sakamata-chloe-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUIBY1ollUsauvVi4hW4cumw",
+        "kind": "playlist",
+        "vid": "UUIBY1ollUsauvVi4hW4cumw"
+      },
+      {
+        "id": "tl-kazama-iroha",
+        "name": "Kazama Iroha",
+        "generation": "holoX",
+        "birthday": "2021-06-18",
+        "bio": "",
+        "image": "/uploads/kazama-iroha-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UU_vMYWcDjmfdpH6r4TTn1MQ",
+        "kind": "playlist",
+        "vid": "UU_vMYWcDjmfdpH6r4TTn1MQ"
+      },
+      {
+        "id": "tl-vestia-zeta",
+        "name": "Vestia Zeta",
+        "generation": "holoh3ro",
+        "birthday": "2022-11-07",
+        "bio": "",
+        "image": "/uploads/vestia-zeta-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUTvHWSfBZgtxE4sILOaurIQ",
+        "kind": "playlist",
+        "vid": "UUTvHWSfBZgtxE4sILOaurIQ"
+      },
+      {
+        "id": "tl-kaela-kovalskia",
+        "name": "Kaela Kovalskia",
+        "generation": "holoh3ro",
+        "birthday": "2022-08-30",
+        "bio": "",
+        "image": "/uploads/kaela-kovalskia-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUZLZ8Jjx_RN2CXloOmgTHVg",
+        "kind": "playlist",
+        "vid": "UUZLZ8Jjx_RN2CXloOmgTHVg"
+      },
+      {
+        "id": "tl-kobo-kanaeru",
+        "name": "Kobo Kanaeru",
+        "generation": "holoh3ro",
+        "birthday": "2022-12-12",
+        "bio": "",
+        "image": "/uploads/kobo-kanaeru-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUjLEmnpCNeisMxy134KPwWw",
+        "kind": "playlist",
+        "vid": "UUjLEmnpCNeisMxy134KPwWw"
+      },
+      {
+        "id": "tl-shiori-novella",
+        "name": "Shiori Novella",
+        "generation": "Advent",
+        "birthday": "2023-05-02",
+        "bio": "",
+        "image": "/uploads/shiori-novella-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUgnfPPb9JI3e9A4cXHnWbyg",
+        "kind": "playlist",
+        "vid": "UUgnfPPb9JI3e9A4cXHnWbyg"
+      },
+      {
+        "id": "tl-koseki-bijou",
+        "name": "Koseki Bijou",
+        "generation": "Advent",
+        "birthday": "2023-04-14",
+        "bio": "",
+        "image": "/uploads/koseki-bijou-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UU9p_lqQ0FEDz327Vgf5JwqA",
+        "kind": "playlist",
+        "vid": "UU9p_lqQ0FEDz327Vgf5JwqA"
+      },
+      {
+        "id": "tl-nerissa-ravencroft",
+        "name": "Nerissa Ravencroft",
+        "generation": "Advent",
+        "birthday": "2023-11-21",
+        "bio": "",
+        "image": "/uploads/nerissa-ravencroft-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UU_sFNM0z0MWm9A6WlKPuMMg",
+        "kind": "playlist",
+        "vid": "UU_sFNM0z0MWm9A6WlKPuMMg"
+      },
+      {
+        "id": "tl-fuwawa-abyssgard",
+        "name": "Fuwawa Abyssgard",
+        "generation": "Advent",
+        "birthday": "2023-02-01",
+        "bio": "",
+        "image": "/uploads/fuwawa-abyssgard-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUt9H_RpQzhxzlyBxFqrdHqA",
+        "kind": "playlist",
+        "vid": "UUt9H_RpQzhxzlyBxFqrdHqA"
+      },
+      {
+        "id": "tl-mococo-abyssgard",
+        "name": "Mococo Abyssgard",
+        "generation": "Advent",
+        "birthday": "2023-02-02",
+        "bio": "",
+        "image": "/uploads/mococo-abyssgard-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUt9H_RpQzhxzlyBxFqrdHqA",
+        "kind": "playlist",
+        "vid": "UUt9H_RpQzhxzlyBxFqrdHqA"
+      },
+      {
+        "id": "tl-otonose-kanade",
+        "name": "Otonose Kanade",
+        "generation": "ReGLOSS",
+        "birthday": "2023-04-20",
+        "bio": "",
+        "image": "/uploads/otonose-kanade-fwu.png",
+        "youtube": "https://www.youtube.com/playlist?list=UUWQtYtq9EOB4-I5P-3fh8lA",
+        "kind": "playlist",
+        "vid": "UUWQtYtq9EOB4-I5P-3fh8lA"
+      },
+      {
+        "id": "tl-ichijou-ririka",
+        "name": "Ichijou Ririka",
+        "generation": "ReGLOSS",
+        "birthday": "2023-05-12",
+        "bio": "",
+        "image": "/uploads/ichijou-ririka-fwu.png",
+        "youtube": "https://www.youtube.com/playlist?list=UUtyWhCj3AqKh2dXctLkDtng",
+        "kind": "playlist",
+        "vid": "UUtyWhCj3AqKh2dXctLkDtng"
+      },
+      {
+        "id": "tl-juufuutei-raden",
+        "name": "Juufuutei Raden",
+        "generation": "ReGLOSS",
+        "birthday": "2023-02-04",
+        "bio": "",
+        "image": "/uploads/juufuutei-raden-fwu.png",
+        "youtube": "https://www.youtube.com/playlist?list=UUdXAk5MpyLD8594lm_OvtGQ",
+        "kind": "playlist",
+        "vid": "UUdXAk5MpyLD8594lm_OvtGQ"
+      },
+      {
+        "id": "tl-todoroki-hajime",
+        "name": "Todoroki Hajime",
+        "generation": "ReGLOSS",
+        "birthday": "2023-06-07",
+        "bio": "",
+        "image": "/uploads/todoroki-hajime-fwu.png",
+        "youtube": "https://www.youtube.com/playlist?list=UU1iA6_NT4mtAcIII6ygrvCw",
+        "kind": "playlist",
+        "vid": "UU1iA6_NT4mtAcIII6ygrvCw"
+      },
+      {
+        "id": "tl-elizabeth-rose-bloodflame",
+        "name": "Elizabeth Rose Bloodflame",
+        "generation": "Justice",
+        "birthday": "2024-04-25",
+        "bio": "",
+        "image": "/uploads/elizabeth-rose-bloodflame-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUW5uhrG1eCBYditmhL0Ykjw",
+        "kind": "playlist",
+        "vid": "UUW5uhrG1eCBYditmhL0Ykjw"
+      },
+      {
+        "id": "tl-gigi-murin",
+        "name": "Gigi Murin",
+        "generation": "Justice",
+        "birthday": "2024-10-18",
+        "bio": "",
+        "image": "/uploads/gigi-murin-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUDHABijvPBnJm7F-KlNME3w",
+        "kind": "playlist",
+        "vid": "UUDHABijvPBnJm7F-KlNME3w"
+      },
+      {
+        "id": "tlv77rv26u",
+        "name": "Cecilia Immergreen",
+        "generation": "Justice",
+        "birthday": "2024-11-11",
+        "bio": "",
+        "image": "/uploads/ceciliaimmergreen-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=PLjrOpeHGfCDrvgs1wQXp6EE0k_P7oUl1M",
+        "kind": "playlist",
+        "vid": "PLjrOpeHGfCDrvgs1wQXp6EE0k_P7oUl1M"
+      },
+      {
+        "id": "tl-raora-panthera",
+        "name": "Raora Panthera",
+        "generation": "Justice",
+        "birthday": "2024-05-11",
+        "bio": "",
+        "image": "/uploads/raora-panthera-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUl69AEx4MdqMZH7Jtsm7Tig",
+        "kind": "playlist",
+        "vid": "UUl69AEx4MdqMZH7Jtsm7Tig"
+      },
+      {
+        "id": "tl-isaki-riona",
+        "name": "Isaki Riona",
+        "generation": "FLOW GLOW",
+        "birthday": "2024-05-29",
+        "bio": "",
+        "image": "/uploads/isaki-riona-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UU9LSiN9hXI55svYEBrrK-tw",
+        "kind": "playlist",
+        "vid": "UU9LSiN9hXI55svYEBrrK-tw"
+      },
+      {
+        "id": "tl-koganei-niko",
+        "name": "Koganei Niko",
+        "generation": "FLOW GLOW",
+        "birthday": "2024-07-25",
+        "bio": "",
+        "image": "/uploads/koganei-niko-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUuI_opAVX6qbxZY-a-AxFuQ",
+        "kind": "playlist",
+        "vid": "UUuI_opAVX6qbxZY-a-AxFuQ"
+      },
+      {
+        "id": "tl-mizumiya-su",
+        "name": "Mizumiya Su",
+        "generation": "FLOW GLOW",
+        "birthday": "2024-06-16",
+        "bio": "",
+        "image": "/uploads/mizumiya-su-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUjk2nKmHzgH5Xy-C5qYRd5A",
+        "kind": "playlist",
+        "vid": "UUjk2nKmHzgH5Xy-C5qYRd5A"
+      },
+      {
+        "id": "tl-rindo-chihaya",
+        "name": "Rindo Chihaya",
+        "generation": "FLOW GLOW",
+        "birthday": "2024-07-08",
+        "bio": "",
+        "image": "/uploads/rindo-chihaya-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUKMWFR6lAstLa7Vbf5dH7ig",
+        "kind": "playlist",
+        "vid": "UUKMWFR6lAstLa7Vbf5dH7ig"
+      },
+      {
+        "id": "tl-kikirara-vivi",
+        "name": "Kikirara Vivi",
+        "generation": "FLOW GLOW",
+        "birthday": "2024-08-27",
+        "bio": "",
+        "image": "/uploads/kikirara-vivi-fwu.jpg",
+        "youtube": "https://www.youtube.com/playlist?list=UUGzTVXqMQHa4AgJVJIVvtDQ",
+        "kind": "playlist",
+        "vid": "UUGzTVXqMQHa4AgJVJIVvtDQ"
+      },
+      {
+        "id": "tl-izuki-michiru",
+        "name": "Izuki Michiru",
+        "generation": "holoAN",
+        "birthday": "",
+        "bio": "",
+        "image": "/uploads/izuki-michiru.png",
+        "youtube": "https://www.youtube.com/playlist?list=UUozx5csNhCx1wsVq3SZVkBQ",
+        "kind": "playlist",
+        "vid": "UUozx5csNhCx1wsVq3SZVkBQ"
+      },
+      {
+        "id": "tl-hanazono-sayaka",
+        "name": "Hanazono Sayaka",
+        "generation": "holoAN",
+        "birthday": "",
+        "bio": "",
+        "image": "/uploads/hanazono-sayaka.png",
+        "youtube": "https://www.youtube.com/playlist?list=UUozx5csNhCx1wsVq3SZVkBQ",
+        "kind": "playlist",
+        "vid": "UUozx5csNhCx1wsVq3SZVkBQ"
+      },
+      {
+        "id": "tl-kazeshiro-yuki",
+        "name": "Kazeshiro Yuki",
+        "generation": "holoAN",
+        "birthday": "",
+        "bio": "",
+        "image": "/uploads/kazeshiro-yuki.png",
+        "youtube": "https://www.youtube.com/playlist?list=UUozx5csNhCx1wsVq3SZVkBQ",
+        "kind": "playlist",
+        "vid": "UUozx5csNhCx1wsVq3SZVkBQ"
+      },
+      {
+        "id": "tl-achichi-mela",
+        "name": "Achichi Mela",
+        "generation": "ASOBI★MAWARI-TAI!",
+        "birthday": "2026-04-16",
+        "bio": "",
+        "image": "/uploads/achichi-mela.png",
+        "youtube": "https://www.youtube.com/playlist?list=UU8eitCE9Z6EwUCs-VUi1blg",
+        "kind": "playlist",
+        "vid": "UU8eitCE9Z6EwUCs-VUi1blg"
+      },
+      {
+        "id": "tl-sorashina-sopia",
+        "name": "Sorashina Sopia",
+        "generation": "ASOBI★MAWARI-TAI!",
+        "birthday": "2026-06-13",
+        "bio": "",
+        "image": "/uploads/sorashina-sopia.png",
+        "youtube": "https://www.youtube.com/playlist?list=UUROQtXcp2loQEmvpe5rhJzQ",
+        "kind": "playlist",
+        "vid": "UUROQtXcp2loQEmvpe5rhJzQ"
+      },
+      {
+        "id": "tl-suzuna-tsuzuri",
+        "name": "Suzuna Tsuzuri",
+        "generation": "ASOBI★MAWARI-TAI!",
+        "birthday": "2026-06-28",
+        "bio": "",
+        "image": "/uploads/suzuna-tsuzuri.png",
+        "youtube": "https://www.youtube.com/playlist?list=UUy9mgxB8pn2C4aNK_MPthDQ",
+        "kind": "playlist",
+        "vid": "UUy9mgxB8pn2C4aNK_MPthDQ"
+      },
+      {
+        "id": "tl-hyakuto-kyoko",
+        "name": "Hyakuto Kyoko",
+        "generation": "ASOBI★MAWARI-TAI!",
+        "birthday": "2026-05-08",
+        "bio": "",
+        "image": "/uploads/hyakuto-kyoko.png",
+        "youtube": "https://www.youtube.com/playlist?list=UUSjQDxud2HkAO2DVD3lwxmw",
+        "kind": "playlist",
+        "vid": "UUSjQDxud2HkAO2DVD3lwxmw"
+      }
+    ]
+  }
+}
