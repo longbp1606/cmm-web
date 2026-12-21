@@ -352,6 +352,17 @@ The build needs the dev dependencies (TypeScript, Vite), so let the host install
 
 A static-only host such as Netlify or GitHub Pages **cannot** run the admin.
 
+### Vercel (read-only public site)
+
+Vercel serves static files and does not run `server/server.ts`, so there is no `/api/content` there and the pages would show "The site could not load". `vercel.json` handles this with a static export:
+
+- **Build:** Vercel runs `npm run build:static`: the normal build, then `server/export-static.ts`. It writes the content from `data/content.json` to `dist/api/content.json`, cleaned as the server would serve it, and copies only the pictures that content uses into `dist/uploads/`.
+- **Addresses:** `vercel.json` maps `/api/content` to that file and `/upcoming`, `/talent` and `/alternative` to the app page. It sends the same security headers as the Node server, and the smoke test checks that they stay the same.
+- **No admin:** there is no login, saving or uploading on Vercel, and `/admin` is a 404. To change the site, edit locally (`npm run dev`, then the admin or `data/content.json`), commit `data/content.json` and the new files in `data/uploads/`, and push. Vercel redeploys with the new content.
+- **Private files:** `data/admin.json`, `data/pending/` and `data/submissions.json` are in `.gitignore` and are never copied into the export.
+
+For the full site with the admin, use a Node host as described above. `npm run build:static` removes `dist/admin.html`, so run `npm run build` again before using `npm start` locally.
+
 ### Going live safely
 
 - Serve the site over **HTTPS** (for example behind Caddy or nginx) and set `COOKIE_SECURE=1`. Without HTTPS, the login and session cookie travel unencrypted.

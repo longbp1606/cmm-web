@@ -11,7 +11,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'annex-'));
 process.env.DATA_DIR = tmp;
 process.env.ALLOW_SUBMISSIONS = '1';
 /* Loaded only now, because the server reads DATA_DIR as soon as it loads (an import would run before the lines above). */
-const { server, cleanContent, cleanUrl, safeBase, cleanDate } = require('../server/server') as typeof ServerModule;
+const { server, cleanContent, cleanUrl, safeBase, cleanDate, SECURITY_HEADERS, TALENT_CSP } = require('../server/server') as typeof ServerModule;
 
 const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAAASUVORK5CYII=';
 
@@ -113,6 +113,13 @@ async function main(): Promise<void> {
   r = await call('GET', '/upcoming'); assert(!r.res.headers.get('content-security-policy')!.includes('youtube')); ok('talent page allows YouTube embeds and no other page does');
   r = await call('GET', '/talent/'); assert.equal(r.status, 200); r = await call('GET', '/index.html'); assert(r.res.url.endsWith('/') && !r.res.url.includes('index.html')); ok('trailing slash works, old page addresses redirect');
   r = await call('GET', '/../server.js'); assert.notEqual(r.status, 200); ok('path traversal blocked');
+  {
+    type VercelHeaders = { source: string; headers: { key: string; value: string }[] }[];
+    const v = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'vercel.json'), 'utf8')) as { headers: VercelHeaders };
+    const rule = (src: string) => Object.fromEntries(v.headers.find((h) => h.source === src)!.headers.map((h) => [h.key, h.value]));
+    assert.deepEqual(rule('/(.*)'), SECURITY_HEADERS); assert.equal(rule('/talent/?')['Content-Security-Policy'], TALENT_CSP);
+    ok('vercel.json sends the same security headers as the server');
+  }
   r = await call('PUT', '/api/admin/content', { rev: 1, content: {} }); assert.equal(r.status, 401); ok('editing needs login');
   r = await call('POST', '/api/login', { user: 'boss', password: 'wrong' }); assert.equal(r.status, 401); ok('wrong password rejected');
   r = await call('POST', '/api/login', { user: 'boss', password: 'correct horse battery' }); assert.equal(r.status, 200); csrf = r.json.csrf; assert(cookie); ok('login works');

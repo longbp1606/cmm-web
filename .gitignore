@@ -1,3 +1,8 @@
 node_modules/
 dist/
 build/
+
+# private server data: never commit (the admin login, visitor submissions waiting for review)
+data/admin.json
+data/pending/
+data/submissions.json

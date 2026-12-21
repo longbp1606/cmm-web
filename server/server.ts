@@ -546,13 +546,18 @@ export function safeBase(v: unknown): string {
   return String(v).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/\.(png|jpe?g|gif|webp)$/i, '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^[-_]+|[-_]+$/g, '').slice(0, 70);
 }
 
+/** File names (in uploads/) of every picture the content points to. */
+export function usedImages(c: Content): string[] {
+  const s = c.site;
+  return [...new Set(
+    [...c.pieces.map((p) => p.image), s.heroImage, s.bgMain, s.bgCalendar, s.bgCommunity, ...altImages(c.alt), ...c.talent.items.map((x) => x.image)]
+      .filter(Boolean).map((p) => path.basename(p))
+  )];
+}
+
 /** Deletes uploads nothing points to any more, once they are 10 minutes old (so a picture uploaded but not yet saved survives). */
 function pruneUploads(): void {
-  const s = content.site;
-  const used = new Set(
-    [...content.pieces.map((p) => p.image), s.heroImage, s.bgMain, s.bgCalendar, s.bgCommunity, ...altImages(content.alt), ...content.talent.items.map((x) => x.image)]
-      .filter(Boolean).map((p) => path.basename(p))
-  );
+  const used = new Set(usedImages(content));
   for (const name of fs.readdirSync(UPLOADS)) {
     if (used.has(name)) continue;
     const f = path.join(UPLOADS, name);
@@ -611,14 +616,14 @@ setInterval(() => {
 
 /* ---------- http plumbing ---------- */
 type Headers = Record<string, string>;
-const SECURITY_HEADERS: Headers = {
+export const SECURITY_HEADERS: Headers = {
   'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'same-origin'
 };
 /** The Talent page embeds YouTube players. Only that page gets the extra allowances. */
-const TALENT_CSP = "default-src 'self'; img-src 'self' data:; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' https://www.youtube.com; connect-src 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+export const TALENT_CSP = "default-src 'self'; img-src 'self' data:; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' https://www.youtube.com; connect-src 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 function send(res: http.ServerResponse, status: number, body: string | Buffer, headers?: Headers): void {
   res.writeHead(status, { ...SECURITY_HEADERS, ...headers });
   res.end(body);
