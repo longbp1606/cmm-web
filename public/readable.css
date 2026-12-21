@@ -1,0 +1,9 @@
+/* Text outline for the public pages: a white edge around dark text (light theme) or a black edge around light text (dark theme),
+   so words stay readable over pictures. Only the public site loads this file, not the admin. */
+:root{--stroke:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--stroke:#000}}
+:root[data-theme="dark"]{--stroke:#000}
+body{text-shadow:1px 0px 0 var(--stroke),-1px 0px 0 var(--stroke),0px 1px 0 var(--stroke),0px -1px 0 var(--stroke),1px 1px 0 var(--stroke),-1px -1px 0 var(--stroke),1px -1px 0 var(--stroke),-1px 1px 0 var(--stroke),0 0 3px var(--stroke)}
+/* Always-dark areas (picture viewer, picture captions) get a black edge in both themes. */
+.lb,.hl-card figcaption,.art,.cap{text-shadow:1px 0px 0 #000,-1px 0px 0 #000,0px 1px 0 #000,0px -1px 0 #000,1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,0 0 3px #000}
+@media print{body{text-shadow:none}}

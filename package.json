@@ -1,0 +1,21 @@
+{
+  "name": "cmm",
+  "version": "1.0.0",
+  "description": "Fan gallery website. React front end, a small Node server and a built-in admin editor.",
+  "private": true,
+  "main": "server.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "setup": "node setup.js",
+    "build": "node build.js",
+    "start": "node server.js",
+    "test": "node test/smoke.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  }
+}

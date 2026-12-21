@@ -1,0 +1,22 @@
+/* Theme change animation. Only does anything while a view transition is running. */
+@supports (view-transition-name: root) {
+  ::view-transition-old(root) { animation: fade-out 0.4s ease-out; }
+  ::view-transition-new(root) {
+    -webkit-mask: url('/theme-mask.gif') center / 0 no-repeat;
+    mask: url('/theme-mask.gif') center / 0 no-repeat;
+    animation: scale 3s;
+    animation-fill-mode: both;
+  }
+  ::view-transition-old(root),
+  [data-theme="dark"]::view-transition-old(root) {
+    animation: scale 3s;
+    animation-fill-mode: both;
+  }
+  @keyframes fade-out { to { opacity: 0; } }
+  @keyframes scale {
+    0%   { mask-size: 0; -webkit-mask-size: 0; }
+    10%  { mask-size: 50vmax; -webkit-mask-size: 50vmax; }
+    90%  { mask-size: 50vmax; -webkit-mask-size: 50vmax; }
+    100% { mask-size: 2000vmax; -webkit-mask-size: 2000vmax; }
+  }
+}
