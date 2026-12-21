@@ -1,0 +1,16 @@
+{
+  // vite.config.mts only. Vite loads it itself, so nothing is emitted.
+  "compilerOptions": {
+    "tsBuildInfoFile": "node_modules/.tmp/tsconfig.vite.tsbuildinfo",
+    "target": "ES2022",
+    "lib": ["ES2023"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "noEmit": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": ["vite.config.mts"]
+}

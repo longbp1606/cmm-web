@@ -1,0 +1,55 @@
+/*
+ * Tailwind CSS for the public pages and the admin. Imported by src/main.tsx and src/admin/admin.ts; Vite builds it into dist/assets/.
+ *
+ * Preflight (Tailwind's base reset) is left out on purpose: the site's own stylesheets in public/ style the bare elements
+ * (headings, lists, buttons, images), and the reset would change all of them. Only the theme and the utility classes are used.
+ *
+ * The site's own stylesheets are not in a cascade layer, so where one of their rules and a utility set the same property on
+ * the same element, the site's rule wins. Add ! to force a utility in that case, for example `p-6!`.
+ */
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+/* Only the code is scanned for class names (not README.md, public/ or data/), so stray words do not become CSS. */
+@source "../";
+@source "../../index.html";
+@source "../../admin.html";
+
+/*
+ * The site's design tokens from public/style.css, as Tailwind names: bg-surface, text-muted, border-line, bg-accent,
+ * text-accent-fg, font-heading, rounded-site and so on. They point at the site's CSS variables, so they switch with the
+ * light/dark theme by themselves. (Names that would clash with the site's own variables, such as --font-display, are avoided.)
+ * The Starlit Eve page (alt.css) uses different variable names, so these colours are meant for the main pages and the admin.
+ */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-glow: var(--glow);
+  --color-sky: var(--c1);
+  --color-blush: var(--c2);
+  --color-butter: var(--c3);
+  --color-lilac: var(--c4);
+  --color-mint: var(--c5);
+  --font-heading: var(--font-display);
+  --font-sans: var(--font-body);
+  --radius-site: var(--radius);
+}
+
+/*
+ * dark: follows the site's own theme switch rather than only the system setting:
+ * dark when the ◐ button chose dark (data-theme="dark"), or when the system is dark and the visitor has not chosen light.
+ */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) { @slot; }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) { @slot; }
+  }
+}

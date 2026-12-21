@@ -1,19 +1,33 @@
-/* Theme change animation. Only does anything while a view transition is running. */
+/*
+ * Theme change animation. Only does anything while a view transition is running (see themeSwitch in src/lib.tsx).
+ *
+ * The browser draws the transition above the whole page (header, lightbox and toasts included). Inside it there are two
+ * snapshots: the page in the old theme, and the page in the new theme shown through the theme-mask.gif shape.
+ * The new one is the topmost layer: it sits above the old one, and it covers it instead of being mixed with it
+ * (browsers blend the two snapshots by default, which washes out the GIF shape).
+ */
 @supports (view-transition-name: root) {
-  ::view-transition-old(root) { animation: fade-out 0.4s ease-out; }
+  ::view-transition { z-index: 2147483647; }
+
+  ::view-transition-image-pair(root) { isolation: auto; }
+
+  /* bottom: the old theme stays fully visible until the new one has covered it */
+  ::view-transition-old(root) {
+    z-index: 1;
+    mix-blend-mode: normal;
+    animation: none;
+  }
+
+  /* top: the new theme, revealed through the growing GIF */
   ::view-transition-new(root) {
+    z-index: 2;
+    mix-blend-mode: normal;
     -webkit-mask: url('/theme-mask.gif') center / 0 no-repeat;
     mask: url('/theme-mask.gif') center / 0 no-repeat;
-    animation: scale 3s;
-    animation-fill-mode: both;
+    animation: theme-mask-grow 3s both;
   }
-  ::view-transition-old(root),
-  [data-theme="dark"]::view-transition-old(root) {
-    animation: scale 3s;
-    animation-fill-mode: both;
-  }
-  @keyframes fade-out { to { opacity: 0; } }
-  @keyframes scale {
+
+  @keyframes theme-mask-grow {
     0%   { mask-size: 0; -webkit-mask-size: 0; }
     10%  { mask-size: 50vmax; -webkit-mask-size: 50vmax; }
     90%  { mask-size: 50vmax; -webkit-mask-size: 50vmax; }

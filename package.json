@@ -1,21 +1,33 @@
 {
   "name": "cmm",
   "version": "1.0.0",
-  "description": "Fan gallery website. React front end, a small Node server and a built-in admin editor.",
+  "description": "Fan gallery website. React and TypeScript front end built with Vite, a small Node server in TypeScript and a built-in admin editor.",
   "private": true,
-  "main": "server.js",
+  "main": "build/server/server.js",
   "engines": {
-    "node": ">=18"
+    "node": ">=20.19"
   },
   "scripts": {
-    "setup": "node setup.js",
-    "build": "node build.js",
-    "start": "node server.js",
-    "test": "node test/smoke.js"
+    "dev": "vite",
+    "typecheck": "tsc -b",
+    "build": "tsc -b && vite build",
+    "preview": "npm run build && npm start",
+    "setup": "node build/server/setup.js",
+    "start": "node build/server/server.js",
+    "pretest": "npm run build",
+    "test": "node build/test/smoke.js"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
   }
 }

@@ -2,11 +2,12 @@
 
 A fan gallery website for the Community MikoMask fan community. Visitors browse meet-up photos, a calendar of events, upcoming events, a Talent page with YouTube players and a separate event page called "Starlit Eve". The site owner edits everything in a built-in admin area at `/admin`, with no code changes needed.
 
-- **Front end:** a React 19 single-page app, bundled with esbuild into `public/build/app.js`.
-- **Back end:** one Node.js file (`server.js`) with **no runtime dependencies**. It serves the pages, the JSON API, the admin and uploaded images.
+- **Language:** everything is **TypeScript** (strict mode). One set of types in `shared/content.ts` describes the site's content, and the server, the pages and the admin all use it.
+- **Front end:** a React 19 single-page app and a plain-DOM admin editor, both built with [Vite](https://vite.dev) into `dist/`. Styling is the hand-written CSS in `public/`, plus [Tailwind CSS](https://tailwindcss.com) utility classes for new work.
+- **Back end:** a small Node.js server (`server/server.ts`) with **no runtime dependencies**. `tsc` compiles it to plain JavaScript in `build/`, so production runs on Node alone. It serves the pages, the JSON API, the admin and uploaded images.
 - **Storage:** plain JSON files and image files in `data/`. There is no database.
 
-Needs **Node.js 18 or newer**.
+Needs **Node.js 20.19 or newer** (or 22.12+) to build. The compiled server on its own runs on Node 18 or newer.
 
 ---
 
@@ -33,7 +34,7 @@ Needs **Node.js 18 or newer**.
 
 | Address | Page | What it shows |
 | --- | --- | --- |
-| `/` | Home | A hero slideshow that shows a random gallery photo every 10 seconds, the intro text, and the **gallery**. Photos can be filtered by event and sorted by newest, A–Z or random, 15 to a page, and open in a lightbox (arrow keys and Esc work). Below it is a **month calendar** that marks event days (hover for details), shows Talent birthdays in pink and opens an event's photos when you click a day that has them. Then the community links, the rules and the FAQ. |
+| `/` | Home | A hero slideshow that shows a random gallery photo every 10 seconds, an **About** section with the intro text, and the **gallery**. Photos can be filtered by event and sorted by newest, A–Z or random, 15 to a page, and open in a lightbox (arrow keys and Esc work). Below it is a **month calendar** that marks event days (hover for details), shows Talent birthdays in pink and opens an event's photos when you click a day that has them. Then the community links, the rules and the FAQ. |
 | `/upcoming` | Upcoming | Events that have not started yet, or started less than 3 hours ago. Times show in the visitor's own time zone, with labels such as "Tomorrow" or "In 2 weeks". |
 | `/talent` | Talent | Round picture icons with filter buttons by generation. Clicking an icon opens a portfolio window with name, generation, birthday, bio and an embedded YouTube video or playlist. A playlist starts on a random video and has a **Shuffle** button. A link such as `/talent#tl2` opens that person directly. |
 | `/alternative` | Starlit Eve | A page you swipe through sideways, made of tabs that you build from blocks in the admin. It is not linked from the menu, so share the address directly. Arrow keys and the mouse wheel move between tabs, and `#tab-id` links go to a tab. |
@@ -51,10 +52,10 @@ Other details:
 ## Quick start
 
 ```bash
-npm install        # installs React and esbuild (only needed to rebuild the front end)
-npm run build      # bundles src/ into public/build/app.js (a built copy is already included)
-node setup.js      # creates the admin account: a username, and a password of 10+ characters
-node server.js     # starts the site
+npm install        # installs React, Vite, TypeScript and the other build tools
+npm run build      # type-checks everything, compiles the server into build/ and the front end into dist/
+npm run setup      # creates the admin account: a username, and a password of 10+ characters
+npm start          # starts the site
 ```
 
 Then open:
@@ -62,24 +63,51 @@ Then open:
 - Site: http://127.0.0.1:3000
 - Admin: http://127.0.0.1:3000/admin
 
-You only need `npm install` and `npm run build` after you change something in `src/`. Content edited in the admin needs neither. The server runs on plain Node.
+Run `npm run build` again after you change any code, `public/` or the HTML pages. Content edited in the admin needs no build. The `build/` and `dist/` folders are not kept in git, so a fresh copy of the project always needs a build first. The build stops with an error if the code has a type error.
+
+### Development with hot reload
+
+```bash
+npm run dev        # http://localhost:5173
+```
+
+This starts the Vite dev server, and it also starts `server/server.ts` on port 3000 in the background through [tsx](https://tsx.is), so no compile step is needed. Vite serves the pages and `public/`, and passes `/api` and `/uploads` on to the server, so signing in and the admin work as they do on the real site (open http://localhost:5173/admin). Set `API_PORT` to run the server on a different port.
+
+Open the site at **http://localhost:5173** (not port 3000) while developing. Saved changes then show up without a manual refresh:
+
+| You change | What happens |
+| --- | --- |
+| `src/` (pages, components, admin) | Vite updates the page; React components update in place and keep their state |
+| `public/*.css` | The stylesheet is swapped in place, with no reload (the admin too, so unsaved edits are kept) |
+| other `public/` files (images) | The public pages reload |
+| `data/content.json` (by hand or by a script) | The server loads it and the public pages reload. The admin does not reload; it gets a "changed somewhere else" message if you try to save over the change |
+| `server/` or `shared/` | The API server restarts by itself (about a second) |
+| `vite.config.mts`, `package.json` | Vite restarts the dev server by itself; reload the page |
+
+The live reload is part of `npm run dev` only and is left out of the built site.
+
+Vite does not type-check while it serves. Run `npm run typecheck`, or rely on your editor, to see type errors.
+
+The dev server is for working on the code only. It does not send the site's security headers. Use `npm run preview` to check the site as visitors will see it.
+
+**Note:** in development, the server uses the real `data/` folder. When it starts, it may re-save `data/content.json` in the current format, as `npm start` does.
 
 ### Windows, step by step
 
-1. Install Node.js 18 or newer (the LTS version) from nodejs.org.
+1. Install Node.js 22 (the LTS version) from nodejs.org.
 2. Open the project folder in File Explorer, click the address bar, type `cmd` and press Enter.
-3. Run `node setup.js` once, then `node server.js`.
+3. Run `npm install` and `npm run build`, then `npm run setup` once, then `npm start`.
 4. Open http://127.0.0.1:3000 for the site and http://127.0.0.1:3000/admin for the admin.
 
 ### Creating the admin account without prompts
 
-`setup.js` can read the account from environment variables, for scripts and hosting platforms:
+The setup script can read the account from environment variables, for scripts and hosting platforms:
 
 ```bash
-ADMIN_USER=admin ADMIN_PASSWORD='a long unique passphrase' node setup.js
+ADMIN_USER=admin ADMIN_PASSWORD='a long unique passphrase' npm run setup
 ```
 
-The username may use letters, numbers and `. _ @ -`. Running `setup.js` again replaces the existing account.
+The username may use letters, numbers and `. _ @ -`. Running setup again replaces the existing account. It runs the compiled script, so run `npm run build` first.
 
 ---
 
@@ -87,10 +115,13 @@ The username may use letters, numbers and `. _ @ -`. Running `setup.js` again re
 
 | Command | Runs | Purpose |
 | --- | --- | --- |
-| `npm run setup` | `node setup.js` | Create or replace the admin account |
-| `npm run build` | `node build.js` | Bundle and minify `src/main.jsx` into `public/build/app.js` |
-| `npm start` | `node server.js` | Start the server |
-| `npm test` | `node test/smoke.js` | Run the end-to-end smoke test |
+| `npm run dev` | `vite` | Dev server with hot reload on port 5173 (also starts the server through tsx) |
+| `npm run typecheck` | `tsc -b` | Type-check all code (and compile the server into `build/`) |
+| `npm run build` | `tsc -b && vite build` | Type-check, compile the server into `build/`, and build both pages into `dist/` |
+| `npm run preview` | build, then `npm start` | Build and run the site as it runs in production |
+| `npm run setup` | `node build/server/setup.js` | Create or replace the admin account |
+| `npm start` | `node build/server/server.js` | Start the server |
+| `npm test` | build, then `node build/test/smoke.js` | Run the end-to-end smoke test |
 
 ---
 
@@ -102,11 +133,12 @@ Everything is set with environment variables. All are optional.
 | --- | --- | --- |
 | `PORT` | `3000` | Port to listen on |
 | `HOST` | `127.0.0.1` | Address to bind. Use `0.0.0.0` to accept outside connections directly. |
-| `DATA_DIR` | `./data` | Where content, the admin account and uploads are stored. Used by both `server.js` and `setup.js`. |
+| `DATA_DIR` | `./data` | Where content, the admin account and uploads are stored. Used by both the server and the setup script. |
 | `COOKIE_SECURE` | off | Set to `1` when the site is served over HTTPS, so the session cookie is only sent over HTTPS |
 | `TRUST_PROXY` | off | Set to `1` behind a reverse proxy, so rate limits use the visitor's address from `X-Forwarded-For` |
 | `ALLOW_SUBMISSIONS` | off | Set to `1` to turn on the public submission endpoint (see [API reference](#api-reference)) |
-| `ADMIN_USER`, `ADMIN_PASSWORD` | — | Used only by `setup.js`, to create the account without prompts |
+| `API_PORT` | `3000` | Used only by `npm run dev`: the port the server runs on behind the Vite dev server |
+| `ADMIN_USER`, `ADMIN_PASSWORD` | — | Used only by `npm run setup`, to create the account without prompts |
 
 ---
 
@@ -116,7 +148,7 @@ Sign in at `/admin`. Edits are kept in the page until you press **Save changes**
 
 | Tab | What you edit |
 | --- | --- |
-| **Main** | Site name, the line above the headline, the headline, intro paragraphs (a blank line starts a new paragraph) and the footer notice. Also a fallback hero picture, background pictures for the main, calendar and community sections, and how strongly a veil covers them (None, Light, Medium or Strong). |
+| **Main** | Site name, the line above the headline, the headline, the About section text (a blank line starts a new paragraph) and the footer notice. Also a fallback hero picture, background pictures for the main, calendar and community sections, and how strongly a veil covers them (None, Light, Medium or Strong). |
 | **Gallery** | Add, replace, reorder and delete photos. Each photo has a picture and an event, and its caption and date come from the event. You can also rename events and change their dates here. |
 | **Upcoming** | Events: name, date and time (entered in your local time), place, description and an optional link that makes the name clickable. Past events and meet-ups are in a section below. Any event that has photos becomes a gallery filter button. |
 | **Alternative** | The Starlit Eve page. **Page settings:** page name, doors / start / end times, the venue's UTC offset (for example `+08:00`) and time zone label, one or more locations with optional map links, and the footer notice. **Tabs:** add, rename, reorder and delete them, and give each one a background picture with a veil and an up/down position slider. **Blocks:** build each tab from heading, text, picture, picture gallery, table, list, cards, timeline, button, links, title banner, sideways picture strip, ticket card, numbered steps, date/time/venue box and countdown. Blocks set to *Left column* and *Right column* that follow each other sit side by side. A button or ticket can link to a web address or to another tab. |
@@ -133,34 +165,56 @@ Uploaded images must be PNG, JPG, GIF or WebP and no larger than 6 MB. When a sa
 ## Project structure
 
 ```
-server.js            The whole back end: routes, login, validation, uploads, static files
-setup.js             Creates or replaces the admin account
-build.js             esbuild script: src/main.jsx -> public/build/app.js
-package.json         Scripts; dev dependencies are React, React DOM and esbuild
+index.html           Page shell shared by all public pages; Vite entry (loads src/main.tsx)
+admin.html           Admin page; second Vite entry (loads src/admin/admin.ts)
+vite.config.mts      Vite settings: both pages, React plugin, dev server that also runs the API
+package.json         Scripts and dev dependencies (React, Vite, Tailwind CSS, TypeScript, tsx, type packages)
+tsconfig.json        Ties the three TypeScript projects below together (tsc -b)
+  tsconfig.app.json    Browser code: src/ and shared/. Checked only; Vite bundles it.
+  tsconfig.node.json   Server code: server/, shared/ and test/. Compiled to CommonJS in build/.
+  tsconfig.vite.json   vite.config.mts only
 
-src/                 React source for the public pages
-  main.jsx             Entry point: picks the page from the address and loads its stylesheet
-  lib.js               Shared helpers: content loading, tiny router and <Link>, theme switching,
-                       generated sample artwork, date helpers
-  shared.jsx           Top bar (SiteNav), footer and theme button
+shared/              Code used by both the server and the browser
+  content.ts           Types for all site content and API replies (Content, SiteEvent, Block, ...)
+  youtube.ts           parseYouTube(): reads a YouTube link; the server stores it, the admin explains it
+
+server/              The back end
+  server.ts            Routes, login, validation (cleanContent), uploads, static files
+  setup.ts             Creates or replaces the admin account
+  root.ts              Finds the project folder, whether run from server/ or build/server/
+
+src/                 Browser code
+  main.tsx             React entry point: picks the page from the address and loads its stylesheet
+  lib.tsx              Shared helpers: content loading, tiny router and <Link>, theme switching,
+                       date helpers
+  art.ts               Generated sample artwork, used by the pages and the admin
+  styles/
+    tailwind.css         Tailwind setup: utilities, the site's colours and fonts as theme names, dark variant
+  shared/              Parts every main page shares (import from '../shared')
+    Header.tsx           Top bar. NAV_TABS is the one list of tabs: Home, Gallery, Calendar,
+                         Upcoming, Talent. Highlights the current page or home-page section.
+    Footer.tsx           X link, footer notice and copyright line
+    ThemeButton.tsx      Light/dark switch
   pages/
-    Home.jsx           Hero slideshow, gallery with filters, lightbox, calendar, FAQ
-    Upcoming.jsx       Upcoming events list
-    Talent.jsx         Talent icons, generation filter, portfolio window, YouTube players
-    Alternative.jsx    Starlit Eve page: sideways tabs and the block renderers
+    Home.tsx           Hero slideshow, About section, gallery with filters, lightbox, calendar, FAQ
+    Upcoming.tsx       Upcoming events list
+    Talent.tsx         Talent icons, generation filter, portfolio window, YouTube players
+    Alternative.tsx    Starlit Eve page: sideways tabs and the block renderers
+  admin/
+    admin.ts           Admin editor (plain DOM, no React): forms, lists, block editor, sign in
 
-public/              Files the browser loads
-  app.html             Page shell shared by all public pages (it loads build/app.js)
-  build/app.js         Built React bundle (generated; do not edit by hand)
-  admin.html           Admin page
-  admin.js             Admin editor (plain JavaScript, no build step)
-  art.js               Sample artwork generator used by the admin
-  style.css            Styles for Home, Upcoming and Talent
+public/              Static files that Vite copies into dist/ unchanged
+  style.css            Styles for Home, Upcoming, Talent and the admin
   alt.css              Styles for Starlit Eve
   admin.css            Admin styles
   readable.css         Readability tweaks
-  theme-fx.css/.js     Animated light/dark switch
+  theme-fx.css         Animated light/dark switch
   theme-mask.svg/.gif  Mask image used by that animation
+
+build/               Compiled server, setup script and test (generated, ignored by git)
+dist/                Built front end (generated, ignored by git). The server serves this.
+  index.html, admin.html   The built pages
+  assets/              The JavaScript bundles, with a content hash in their file names
 
 data/                Created on first run (ignored by git). BACK THIS UP.
   content.json         All site content
@@ -169,7 +223,7 @@ data/                Created on first run (ignored by git). BACK THIS UP.
   pending/             Public submissions waiting for review (only with ALLOW_SUBMISSIONS=1)
   submissions.json     List of those pending submissions
 
-test/smoke.js        End-to-end test
+test/smoke.ts        End-to-end test
 ```
 
 ---
@@ -178,10 +232,24 @@ test/smoke.js        End-to-end test
 
 ### Request flow
 
-1. All public addresses (`/`, `/upcoming`, `/talent`, `/alternative`) return the same `public/app.html` shell.
-2. The shell loads `build/app.js`. `main.jsx` reads the address, applies the saved theme, loads the right stylesheet (`style.css`, or `alt.css` for Starlit Eve) and renders the page.
+1. All public addresses (`/`, `/upcoming`, `/talent`, `/alternative`) return the same `dist/index.html` shell.
+2. The shell loads the Vite bundle from `/assets/main-<hash>.js`. That file is cached for a year, because a new build gives it a new name. `main.tsx` reads the address, applies the saved theme, loads the right stylesheet (`style.css`, or `alt.css` for Starlit Eve) and renders the page.
 3. The page fetches all content once from `GET /api/content`.
-4. The admin (`admin.html` and `admin.js`) loads the same content, lets you edit it, and sends it all back with `PUT /api/admin/content`.
+4. The admin (`/admin`, which serves `dist/admin.html` with the `admin-<hash>.js` bundle) loads the same content, lets you edit it, and sends it all back with `PUT /api/admin/content`.
+
+### Styling and Tailwind CSS
+
+The existing look comes from the hand-written stylesheets in `public/` (`style.css` for the main pages, `alt.css` for Starlit Eve, `admin.css`). Tailwind CSS 4 is added on top for new work, through the `@tailwindcss/vite` plugin and `src/styles/tailwind.css`, which both the React app and the admin import. Write utility classes straight into `className` (or `class` in the admin), and Tailwind generates only the classes the code uses.
+
+- **The site's own colours and fonts** are available as Tailwind names: `bg-bg`, `bg-surface`, `bg-surface-2`, `text-fg`, `text-muted`, `border-line`, `bg-accent`, `text-accent-fg`, `bg-accent-soft`, the pastel stripe colours `bg-sky`, `bg-blush`, `bg-butter`, `bg-lilac` and `bg-mint`, `font-heading`, `font-sans` and `rounded-site`. They follow the light/dark theme by themselves. They are made for the main pages and the admin, because `alt.css` uses other variable names.
+- **`dark:`** follows the site's ◐ theme button, not only the system setting.
+- **No base reset:** Tailwind's Preflight is left out, so bare elements keep their current look.
+- **The site's stylesheets win over utilities:** they are not in a cascade layer, so when one of their rules and a utility set the same property on the same element, the site's rule applies. Add `!` to force the utility, for example `p-6!`.
+- **Only code is scanned:** Tailwind reads `src/`, `index.html` and `admin.html` for class names.
+
+### Types
+
+`shared/content.ts` is the single description of the content. The server's `cleanContent()` returns a `Content`, the pages receive one as their `C` prop, and the admin edits one. If you add a field, add it there first: the compiler then shows every place that has to handle it. Starlit Eve blocks are a union type (`Block`) with one member per block type, so the page's renderer table and the admin's editor table must each cover every block type, or the build fails.
 
 ### Content model (`data/content.json`)
 
@@ -205,7 +273,9 @@ test/smoke.js        End-to-end test
 }
 ```
 
-Every save goes through `cleanContent()` in `server.js`. It drops unknown keys, limits lengths and list sizes, gives each item a unique id, keeps only safe `http(s)` links and `/uploads/...` image paths, and checks YouTube links. If `content.json` is missing, the server creates it with sample content. When the server starts, it also converts content from older versions to the current shape, for example the old category tags and the first version of the Starlit Eve page with fixed fields.
+Every save goes through `cleanContent()` in `server/server.ts`. It drops unknown keys, limits lengths and list sizes, gives each item a unique id, keeps only safe `http(s)` links and `/uploads/...` image paths, and checks YouTube links. If `content.json` is missing, the server creates it with sample content. When the server starts, it also converts content from older versions to the current shape, for example the old category tags and the first version of the Starlit Eve page with fixed fields.
+
+You can also edit `content.json` by hand while the server runs. On the next API request the server notices that the file changed, reloads it through `cleanContent()` and saves the cleaned result. It also raises `rev`, so an admin page opened before the edit gets a conflict instead of saving over it. A file that does not parse, for example one half-saved in an editor, is ignored until it does.
 
 Files are written to a temporary file first and then renamed into place, so a crash cannot leave a half-written file.
 
@@ -242,7 +312,7 @@ All responses are JSON. Admin endpoints need the session cookie, plus an `X-CSRF
 - **Uploads:** only PNG, JPG, GIF and WebP up to 6 MB. The server checks the file's actual contents against the type it claims, and refuses SVG. File names are reduced to `a-z 0-9 - _`.
 - **Input:** everything is trimmed, length-limited and checked before saving, and the pages show it as plain text, never as HTML.
 - **Headers:** a strict Content Security Policy (scripts only from this site), `X-Frame-Options: DENY`, `nosniff` and a same-origin referrer policy. Only `/talent` is allowed to embed YouTube players.
-- **Static files:** paths that try to leave `public/` are refused (403). Uploaded images are served only if their names match a strict pattern.
+- **Static files:** paths that try to leave `dist/` are refused (403). Uploaded images are served only if their names match a strict pattern.
 - **Conflicts:** two people editing at once cannot silently overwrite each other. The second save gets a conflict message.
 
 ---
@@ -253,9 +323,9 @@ All responses are JSON. Admin endpoints need the session cookie, plus an `X-CSRF
 npm test
 ```
 
-`test/smoke.js` starts the server on a random port with a temporary data folder, so your real `data/` is not touched. It checks:
+`npm test` runs the full build first, so a type error fails the test run too. Then `test/smoke.ts` (compiled to `build/test/smoke.js`) starts the server on a random port with a temporary data folder, so your real `data/` is not touched. It checks:
 
-- the public pages, their security headers, and the redirects from old addresses
+- the public pages and the admin page, their security headers, and the redirects from old addresses
 - that path traversal is blocked
 - login, logout, the rate limit and password changes
 - CSRF tokens and origin checks
@@ -265,7 +335,7 @@ npm test
 - cleaning of links, YouTube links, dates and the Starlit Eve blocks
 - the submission flow, from sending to approval
 
-Run it after any change to `server.js`.
+Run it after any change to the code.
 
 ---
 
@@ -274,9 +344,11 @@ Run it after any change to `server.js`.
 Use any host that runs Node: Render, Railway, Fly.io or a VPS.
 
 - **Build command:** `npm install && npm run build`
-- **Start command:** `node server.js`
+- **Start command:** `npm start` (or `node build/server/server.js`)
 - **Persistent storage:** the host must keep `data/` (or the folder set in `DATA_DIR`) between restarts and deploys, using a persistent disk or volume. It holds all content, the admin login and the uploaded images.
-- Create the admin account once on the server with `node setup.js`, or with `ADMIN_USER` and `ADMIN_PASSWORD`.
+- Create the admin account once on the server with `npm run setup`, or with `ADMIN_USER` and `ADMIN_PASSWORD`.
+
+The build needs the dev dependencies (TypeScript, Vite), so let the host install them. Most do by default. Once built, the site needs only `build/`, `dist/`, `package.json` and Node.
 
 A static-only host such as Netlify or GitHub Pages **cannot** run the admin.
 
