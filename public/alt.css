@@ -6,7 +6,7 @@
 #root{display:contents}
 html,body{height:100%;overflow:hidden}
 body{margin:0;display:flex;flex-direction:column;height:100dvh;background:var(--bg);color:var(--fg);font:16px/1.65 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
-@media(prefers-reduced-motion:reduce){main{scroll-behavior:auto}*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 a{color:var(--accent)}
 code{background:var(--alt);padding:.1em .4em;border-radius:6px}
 .skip{position:absolute;left:-999px;top:8px;background:var(--accent);color:var(--accent-fg);padding:8px 14px;border-radius:8px;z-index:100}
@@ -28,15 +28,11 @@ code{background:var(--alt);padding:.1em .4em;border-radius:6px}
 .tl{display:none}
 .icon-btn:hover{border-color:var(--accent);color:var(--accent)}
 
-main{flex:1 1 auto;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;scroll-behavior:smooth}
+main{flex:1 1 auto;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}
 main::-webkit-scrollbar{display:none}
-main>.tab{flex:0 0 100%;width:100%;min-width:0;height:100%;overflow-y:auto;overflow-x:hidden;scroll-snap-align:start;scroll-snap-stop:always;padding:28px max(16px,env(safe-area-inset-left)) 96px}
+main>.tab{flex:0 0 100%;width:100%;min-width:0;height:100%;overflow-y:auto;overflow-x:hidden;padding:28px max(16px,env(safe-area-inset-left)) 96px}
 .pager{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;align-items:center;gap:10px;pointer-events:none;z-index:15}
 .pager>*{pointer-events:auto}
-.dots{display:flex;gap:8px;background:color-mix(in srgb,var(--card) 90%,transparent);border:1px solid var(--line);border-radius:99px;padding:8px 12px;backdrop-filter:blur(8px)}
-.dots button{width:10px;height:10px;border-radius:50%;border:0;padding:0;background:var(--line);cursor:pointer}
-.dots button.on{background:var(--accent);width:24px;border-radius:99px}
-.pager .icon-btn{background:var(--card)}
 .tab:nth-child(even){background:var(--alt)}
 .label{display:flex;align-items:center;gap:10px;margin-top:0;margin-bottom:12px;color:var(--mute);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem}
 .label span{background:var(--accent);color:var(--accent-fg);border-radius:99px;padding:2px 10px;font-variant-numeric:tabular-nums}
@@ -222,3 +218,93 @@ main>.tab.has-bg{--veil-c:color-mix(in srgb,var(--bg) var(--tab-veil,60%),transp
 .dbox-links{display:flex;flex-wrap:wrap;gap:4px 12px}
 .dbox-links:empty{display:none}
 .datebox .dbox-links a{margin-left:0;white-space:nowrap}
+
+/* ---------- progress bar: the page's sideways scroll bar, with a checkpoint per tab ---------- */
+/* the bar is docked along the bottom of the content area, full width (right of the sidebar on wide screens) */
+.pager{bottom:0;padding:0;gap:0}
+.prog{--cp:34px;--pad:24px;--p:0;position:relative;flex:1 1 auto;width:100%;height:calc(var(--cp) + 22px + env(safe-area-inset-bottom,0px));padding:0 var(--pad) env(safe-area-inset-bottom,0px);display:flex;align-items:center;border-top:1px solid var(--line);background:color-mix(in srgb,var(--card) 96%,transparent);box-shadow:0 -10px 30px -22px rgba(8,30,60,.55);cursor:pointer;touch-action:none;user-select:none}
+@media(min-width:900px){.prog{--pad:40px}}
+/* the rail runs from the centre of the first checkpoint to the centre of the last, so checkpoint i sits at i/(n-1) of the way */
+.prog-rail{position:absolute;left:calc(var(--pad) + var(--cp)/2);right:calc(var(--pad) + var(--cp)/2);top:calc(50% - env(safe-area-inset-bottom,0px)/2);height:6px;margin-top:-3px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog-fill{position:absolute;inset:0;background:linear-gradient(90deg,var(--accent),var(--pop));transform-origin:left center;transform:scaleX(var(--p))}
+.prog.dragging .prog-fill{transition:none}
+.cps{position:relative;list-style:none;margin:0;padding:0;width:100%;display:flex;justify-content:space-between;pointer-events:none}
+.cps li{display:flex}
+.cp{pointer-events:auto;position:relative;width:var(--cp);height:var(--cp);padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;border:2px solid var(--line);background:var(--card);color:var(--mute);transition:transform .2s,background-color .2s,border-color .2s,color .2s}
+.cp .ico{width:15px;height:15px}
+.cp[data-done]{border-color:var(--accent);background:var(--accent);color:var(--accent-fg)}
+.cp[aria-current]{transform:scale(1.18);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}
+.cp:hover{transform:scale(1.18);border-color:var(--accent)}
+.cp:not([data-done]):hover{color:var(--accent)}
+/* the name shows above the current checkpoint, and above any you point at */
+.cp-label{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%) translateY(4px);white-space:nowrap;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--fg);color:var(--bg);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+.cp:hover .cp-label,.cp:focus-visible .cp-label,.cp[aria-current] .cp-label{opacity:1;transform:translateX(-50%) translateY(0)}
+.cps li:first-child .cp-label{left:0;transform:translateY(4px)}
+.cps li:first-child .cp:is(:hover,:focus-visible,[aria-current]) .cp-label{transform:translateY(0)}
+.cps li:last-child .cp-label{left:auto;right:0;transform:translateY(4px)}
+.cps li:last-child .cp:is(:hover,:focus-visible,[aria-current]) .cp-label{transform:translateY(0)}
+@media(max-width:560px){.prog{--cp:30px;--pad:16px}}
+
+/* ---------- smooth sideways scrolling ---------- */
+/* each tab is its own layer, so moving the page does not repaint what is inside it */
+main>.tab{contain:paint;transform:translateZ(0)}
+/* gentle parallax: the content of a tab trails a little behind its page and fades near the edges.
+   --o is the tab's offset from the screen (-1 … 1) and --oa its size; the page script sets both every frame. */
+.tab-in{transform:translate3d(calc(var(--o,0) * -14%),0,0);opacity:calc(1 - var(--oa,0) * .45);will-change:transform}
+@media(prefers-reduced-motion:reduce){.tab-in{transform:none;opacity:1;will-change:auto}}
+/* (no will-change:opacity above: it would cut backdrop-filter off from the tab's background picture) */
+
+/* ---------- countdown: frosted glass over the tab background ---------- */
+.count-card{position:relative;overflow:hidden;isolation:isolate;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--card) 55%,transparent),color-mix(in srgb,var(--card) 22%,transparent));
+  border:1px solid color-mix(in srgb,#fff 38%,transparent);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:0 18px 44px -24px rgba(8,30,60,.55),inset 0 1px 0 color-mix(in srgb,#fff 55%,transparent)}
+/* a soft light sweep across the top-left, like light catching the glass */
+.count-card::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 80% at 0% 0%,color-mix(in srgb,#fff 30%,transparent),transparent 55%)}
+.count div{background:color-mix(in srgb,var(--card) 35%,transparent);border:1px solid color-mix(in srgb,#fff 22%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 30%,transparent)}
+:root[data-theme=dark] .count-card{border-color:color-mix(in srgb,#fff 14%,transparent);box-shadow:0 18px 44px -24px rgba(0,0,0,.7),inset 0 1px 0 color-mix(in srgb,#fff 16%,transparent)}
+:root[data-theme=dark] .count-card::before{background:radial-gradient(120% 80% at 0% 0%,color-mix(in srgb,#fff 9%,transparent),transparent 55%)}
+:root[data-theme=dark] .count div{border-color:color-mix(in srgb,#fff 10%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 8%,transparent)}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]) .count-card{border-color:color-mix(in srgb,#fff 14%,transparent);box-shadow:0 18px 44px -24px rgba(0,0,0,.7),inset 0 1px 0 color-mix(in srgb,#fff 16%,transparent)}
+  :root:not([data-theme=light]) .count-card::before{background:radial-gradient(120% 80% at 0% 0%,color-mix(in srgb,#fff 9%,transparent),transparent 55%)}
+  :root:not([data-theme=light]) .count div{border-color:color-mix(in srgb,#fff 10%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 8%,transparent)}
+}
+/* browsers without backdrop-filter get a solid enough card to stay readable */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.count-card{background:color-mix(in srgb,var(--card) 88%,transparent)}}
+
+/* ---------- countdown spacing: more room inside the card and between the numbers ---------- */
+.count-card{padding:28px 24px}
+.count-label{margin-bottom:16px}
+.count{gap:14px;max-width:600px}
+.count div{padding:16px 6px 12px;display:grid;gap:6px}
+.count-meta{margin-top:18px}
+@media(min-width:900px){
+  .count-card{padding:clamp(18px,3.4vh,30px) 28px}
+  .count-label{margin-bottom:clamp(10px,1.8vh,16px)}
+  .count div{padding:clamp(10px,1.8vh,16px) 6px clamp(8px,1.4vh,12px)}
+  .count-meta{margin-top:clamp(10px,2vh,18px)}
+}
+@media(max-width:560px){.count-card{padding:22px 16px}.count{gap:8px}}
+
+/* ---------- date, time and venue: glass card, an icon on each label ---------- */
+.facts{position:relative;overflow:hidden;isolation:isolate;padding:10px 22px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--card) 55%,transparent),color-mix(in srgb,var(--card) 22%,transparent));
+  border:1px solid color-mix(in srgb,#fff 38%,transparent);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:0 18px 44px -24px rgba(8,30,60,.55),inset 0 1px 0 color-mix(in srgb,#fff 55%,transparent)}
+.facts::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 80% at 0% 0%,color-mix(in srgb,#fff 30%,transparent),transparent 55%)}
+.facts div{padding:14px 0;border-bottom-color:color-mix(in srgb,var(--line) 70%,transparent)}
+/* the label sits beside its icon; the value lines up under the label text */
+.facts dt{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.facts dd{padding-left:40px}
+.fact-ico{flex:0 0 auto;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
+.fact-ico .ico{width:14px;height:14px}
+:root[data-theme=dark] .facts{border-color:color-mix(in srgb,#fff 14%,transparent);box-shadow:0 18px 44px -24px rgba(0,0,0,.7),inset 0 1px 0 color-mix(in srgb,#fff 16%,transparent)}
+:root[data-theme=dark] .facts::before{background:radial-gradient(120% 80% at 0% 0%,color-mix(in srgb,#fff 9%,transparent),transparent 55%)}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]) .facts{border-color:color-mix(in srgb,#fff 14%,transparent);box-shadow:0 18px 44px -24px rgba(0,0,0,.7),inset 0 1px 0 color-mix(in srgb,#fff 16%,transparent)}
+  :root:not([data-theme=light]) .facts::before{background:radial-gradient(120% 80% at 0% 0%,color-mix(in srgb,#fff 9%,transparent),transparent 55%)}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.facts{background:color-mix(in srgb,var(--card) 88%,transparent)}}

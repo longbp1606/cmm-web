@@ -261,3 +261,13 @@ label .hint{margin:4px 0 0;color:var(--muted);font-size:.8rem}
 .fa-ico{width:1em;height:1em;display:block;flex:0 0 auto}
 .btn.icon-sq{width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .btn.icon-sq .fa-ico{width:14px;height:14px}
+/* checkpoint icon picker (Alternative tabs) */
+.ico-pick{display:flex;flex-wrap:wrap;gap:6px}
+.ico-opt,.panel label.ico-opt{position:relative;display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;min-width:38px;height:38px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+.ico-opt input{position:absolute;opacity:0;pointer-events:none}
+.ico-opt .fa-ico{width:16px;height:16px}
+.ico-opt.auto span{font-size:.8rem;font-weight:700}
+.ico-opt:hover{border-color:var(--accent);color:var(--accent)}
+.ico-opt:has(input:checked){background:var(--accent);border-color:var(--accent);color:#fff}
+.ico-opt:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.ico-auto{display:inline-flex}

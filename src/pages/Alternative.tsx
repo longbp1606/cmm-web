@@ -1,6 +1,8 @@
-import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Alt, AltTab, Block, BlockOf, BlockType, ButtonBlock, Content, CountdownBlock, StripBlock, StripItem, TicketBlock, Venue } from '../../shared/content';
 import { toggleTheme } from '../lib';
+import { altIconFor, type AltIcon } from '../../shared/alt-icons';
+import { ALT_ICON_DEFS, iconPaths } from '../alt-icon-defs';
 
 const DOWS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'], MONS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 const LONG_DOWS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], LONG_MONS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -124,11 +126,11 @@ const R: { [K in BlockType]: (b: BlockOf<K>, A: Alt) => ReactNode } = {
     const d = parts(A.doors), s = parts(A.start), e = parts(A.end), places = venuesOf(A);
     return (
       <dl className="blk facts">
-        {d && <div><dt>Date</dt><dd>{dow(d) + ' ' + d.d + ' ' + MONS[d.mo] + ' ' + d.y}</dd></div>}
-        {s && e && <div><dt>Time</dt><dd>{t12(s) + ' to ' + t12(e) + (d ? ' (doors ' + t12(d) + ')' : '')}</dd></div>}
+        {d && <div><dt><span className="fact-ico"><Icon name="calendar" /></span>Date</dt><dd>{dow(d) + ' ' + d.d + ' ' + MONS[d.mo] + ' ' + d.y}</dd></div>}
+        {s && e && <div><dt><span className="fact-ico"><Icon name="clock" /></span>Time</dt><dd>{t12(s) + ' to ' + t12(e) + (d ? ' (doors ' + t12(d) + ')' : '')}</dd></div>}
         {places.length > 0 && (
           <div>
-            <dt>{places.length > 1 ? 'Locations' : 'Venue'}</dt>
+            <dt><span className="fact-ico"><Icon name="location" /></span>{places.length > 1 ? 'Locations' : 'Venue'}</dt>
             <dd>{places.map((v, i) => <span className="place" key={v.id || i}>{v.mapUrl ? <a href={v.mapUrl} target="_blank" rel="noopener noreferrer">{v.name} ↗</a> : v.name}</span>)}</dd>
           </div>
         )}
@@ -180,36 +182,88 @@ function Rows({ blocks, A }: { blocks: Block[]; A: Alt }) {
   return <>{rows}</>;
 }
 
+/** A Font Awesome icon as inline SVG. */
+function Icon({ name }: { name: AltIcon }) {
+  const { box, paths } = iconPaths(ALT_ICON_DEFS[name]);
+  return <svg className="ico" viewBox={box} aria-hidden="true" focusable="false">{paths.map((d, i) => <path key={i} d={d} fill="currentColor" />)}</svg>;
+}
+
+const reducedMotion = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 export default function Alternative({ C }: { C: Content }) {
   const A = C.alt, tabs = A.tabs;
   const [cur, setCur] = useState(0);
-  const main = useRef<HTMLElement>(null), curRef = useRef(0), wheelLock = useRef(0);
+  const main = useRef<HTMLElement>(null), track = useRef<HTMLDivElement>(null), curRef = useRef(0);
+  /* The glide: every way of scrolling (wheel, bar, checkpoints, keys) sets a target, and each frame moves part of the way there. */
+  const glide = useRef({ pos: 0, target: 0, ease: 0.14, raf: 0, last: 0 });
   const d = parts(A.doors);
 
   function panels(): HTMLElement[] { return main.current ? Array.from(main.current.children) as HTMLElement[] : []; }
+  function maxScroll(): number { const m = main.current; return m ? Math.max(0, m.scrollWidth - m.clientWidth) : 0; }
+  function stopGlide() { const g = glide.current; cancelAnimationFrame(g.raf); g.raf = 0; }
+  /** Scrolls to x. ease is the share of the distance covered per frame: small is soft, large is quick. */
+  function glideTo(x: number, ease = 0.14) {
+    const m = main.current, g = glide.current; if (!m) return;
+    if (!g.raf) g.pos = m.scrollLeft;                                     // start from wherever the page is now
+    g.target = Math.max(0, Math.min(maxScroll(), x)); g.ease = ease;
+    if (reducedMotion()) { stopGlide(); m.scrollLeft = g.pos = g.target; return; }
+    if (!g.raf) { g.last = performance.now(); g.raf = requestAnimationFrame(step); }
+  }
+  function step(now: number) {
+    const m = main.current, g = glide.current; if (!m) { g.raf = 0; return; }
+    const dt = Math.min(64, now - g.last); g.last = now;
+    const k = 1 - Math.pow(1 - g.ease, dt / 16.67);                       // the same feel at 60 Hz and 120 Hz
+    const left = g.target - g.pos;
+    if (Math.abs(left) < 0.5) { g.pos = g.target; m.scrollLeft = g.pos; g.raf = 0; return; }
+    g.pos += left * k; m.scrollLeft = g.pos;                              // keep our own position: the browser rounds scrollLeft
+    g.raf = requestAnimationFrame(step);
+  }
   function go(i: number, instant = false) {
-    const ps = panels(), m = main.current; i = Math.max(0, Math.min(ps.length - 1, i));
-    const target = ps[i]; if (!target || !m) return;
-    m.style.scrollBehavior = instant ? 'auto' : '';
-    m.scrollTo({ left: target.offsetLeft, behavior: instant ? 'auto' : 'smooth' });
-    if (instant) setTimeout(() => { m.style.scrollBehavior = ''; }, 50);
+    const m = main.current; if (!m) return;
+    i = Math.max(0, Math.min(tabs.length - 1, i));
+    if (instant) { stopGlide(); m.scrollLeft = i * m.clientWidth; return; }
+    glideTo(i * m.clientWidth, 0.1);
   }
   function mark(i: number) {
-    const ps = panels(); curRef.current = i; setCur(i);
-    const p = ps[i]; if (!p) return;
-    if (history.replaceState) history.replaceState(null, '', i === 0 ? location.pathname + location.search : '#' + p.getAttribute('data-id'));
+    curRef.current = i; setCur(i);
+    const t = tabs[i]; if (!t) return;
+    if (history.replaceState) history.replaceState(null, '', i === 0 ? location.pathname + location.search : '#' + t.id);
   }
   function indexOfTab(id: string): number { return tabs.findIndex((t) => t.id === id); }
+  /**
+   * Runs on every scroll frame, straight on the elements (no React render): fills the progress bar, lights the checkpoints
+   * already reached, and gives each tab on screen its offset, which the CSS turns into a gentle parallax and fade.
+   */
+  function paint() {
+    const m = main.current, tr = track.current; if (!m) return;
+    const w = m.clientWidth || 1, x = m.scrollLeft, max = maxScroll(), p = max ? Math.min(1, Math.max(0, x / max)) : 0, n = tabs.length;
+    if (tr) {
+      tr.style.setProperty('--p', p.toFixed(4));
+      tr.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+      tr.querySelectorAll<HTMLElement>('.cp').forEach((b, i) => { b.toggleAttribute('data-done', n < 2 || i / (n - 1) <= p + 0.002); });
+    }
+    panels().forEach((el, i) => {
+      const o = i - x / w;                                                 // 0 on screen, -1 one page to the left, 1 one to the right
+      if (Math.abs(o) > 1.2 && el.dataset.o === '1') return;               // far off screen and already parked
+      const c = Math.max(-1, Math.min(1, o));
+      el.style.setProperty('--o', c.toFixed(4)); el.style.setProperty('--oa', Math.abs(c).toFixed(4));
+      el.dataset.o = Math.abs(o) > 1.2 ? '1' : '';
+    });
+  }
 
   useEffect(() => { document.title = A.brand || 'Alternative'; }, [A.brand]);
   useEffect(() => {
     const k0 = indexOfTab(location.hash.slice(1));
     mark(Math.max(0, k0)); if (k0 > 0) go(k0, true);
+    paint();
   }, []);
   useEffect(() => {
     const m = main.current; if (!m) return;
     let raf = 0;
-    function onScroll() { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const i = Math.round(m!.scrollLeft / m!.clientWidth); if (i !== curRef.current) mark(i); }); }
+    function onScroll() {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => { paint(); const i = Math.round(m!.scrollLeft / m!.clientWidth); if (i !== curRef.current) mark(i); });
+    }
     function onClick(e: MouseEvent) {
       const a = e.target instanceof Element ? e.target.closest('a[href^="#"]') : null; if (!a) return;
       const k = indexOfTab((a.getAttribute('href') || '').slice(1)); if (k < 0) return; e.preventDefault(); go(k);
@@ -217,29 +271,64 @@ export default function Alternative({ C }: { C: Content }) {
     function onKey(e: KeyboardEvent) {
       const t = e.target;
       if (t instanceof HTMLElement && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.classList.contains('strip'))) return;
-      if (e.key === 'ArrowRight') { go(curRef.current + 1); e.preventDefault(); } else if (e.key === 'ArrowLeft') { go(curRef.current - 1); e.preventDefault(); }
+      const k = { ArrowRight: curRef.current + 1, ArrowLeft: curRef.current - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (k !== undefined) { go(k); e.preventDefault(); }
     }
-    /* One wheel notch moves one tab. A tab taller than the window scrolls first, then moves on. */
+    /* The mouse wheel glides sideways. A tab taller than the window scrolls down first, then the page moves on. */
     function onWheel(e: WheelEvent) {
-      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;        // pinch zoom, or a sideways trackpad swipe the browser already handles
       if (e.target instanceof Element && (e.target.closest('.strip') || e.target.closest('.tbl-wrap'))) return;
-      const p = panels()[curRef.current]; if (!p) return;
+      const p = (e.target instanceof Element && e.target.closest<HTMLElement>('main > .tab')) || panels()[curRef.current]; if (!p) return;
       const atTop = p.scrollTop <= 0, atEnd = p.scrollTop + p.clientHeight >= p.scrollHeight - 2;
       if ((e.deltaY > 0 && !atEnd) || (e.deltaY < 0 && !atTop)) return;
       e.preventDefault();
-      const now = Date.now(); if (now - wheelLock.current < 450) return; wheelLock.current = now;
-      go(curRef.current + (e.deltaY > 0 ? 1 : -1));
+      const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? m!.clientWidth : 1, g = glide.current;
+      glideTo((g.raf ? g.target : m!.scrollLeft) + e.deltaY * unit * 1.6, 0.12);   // notches add up, so fast wheeling goes further
     }
-    function onResize() { go(curRef.current, true); }
+    /* A finger or a trackpad takes over at once: the glide must not fight it. */
+    function onTouch() { stopGlide(); }
+    function onResize() { go(curRef.current, true); paint(); }
     function onHash() { const k = indexOfTab(location.hash.slice(1)); if (k >= 0 && k !== curRef.current) go(k); }
-    m.addEventListener('scroll', onScroll); m.addEventListener('wheel', onWheel, { passive: false });
+    m.addEventListener('scroll', onScroll, { passive: true }); m.addEventListener('wheel', onWheel, { passive: false }); m.addEventListener('touchstart', onTouch, { passive: true });
     document.addEventListener('click', onClick); document.addEventListener('keydown', onKey); window.addEventListener('resize', onResize); window.addEventListener('hashchange', onHash);
     return () => {
-      cancelAnimationFrame(raf);
-      m.removeEventListener('scroll', onScroll); m.removeEventListener('wheel', onWheel);
+      cancelAnimationFrame(raf); stopGlide();
+      m.removeEventListener('scroll', onScroll); m.removeEventListener('wheel', onWheel); m.removeEventListener('touchstart', onTouch);
       document.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); window.removeEventListener('hashchange', onHash);
     };
   }, [tabs]);
+
+  /* The progress bar works as the page's scroll bar: press or drag anywhere on it to scroll there. */
+  function seek(e: React.PointerEvent<HTMLDivElement>, ease: number) {
+    const rail = track.current?.querySelector('.prog-rail'); if (!rail) return;
+    const r = rail.getBoundingClientRect(), x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    glideTo(x * maxScroll(), ease);
+  }
+  function onBarDown(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.button !== 0 || (e.target instanceof Element && e.target.closest('.cp'))) return;   // a checkpoint does its own thing
+    e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.classList.add('dragging'); seek(e, 0.12);
+  }
+  function onBarMove(e: React.PointerEvent<HTMLDivElement>) { if (e.currentTarget.hasPointerCapture(e.pointerId)) seek(e, 0.3); }   // dragging follows closely
+  function onBarUp(e: React.PointerEvent<HTMLDivElement>) {
+    if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+    e.currentTarget.releasePointerCapture(e.pointerId); e.currentTarget.classList.remove('dragging');
+  }
+  function onBarKey(e: React.KeyboardEvent<HTMLDivElement>) {
+    const m = main.current; if (!m || e.target !== e.currentTarget) return;
+    const s = { ArrowRight: 1, ArrowLeft: -1, PageDown: 4, PageUp: -4 }[e.key];
+    if (s) { e.preventDefault(); e.stopPropagation(); const g = glide.current; glideTo((g.raf ? g.target : m.scrollLeft) + s * m.clientWidth / 4); }
+  }
+
+  /* The tabs only change with the content, so the page is not drawn again each time the current tab changes mid-scroll. */
+  const sections = useMemo(() => tabs.map((t, i) => (
+    <section className={'tab' + (t.bg ? ' has-bg' : '')} id={'tab-' + t.id} data-id={t.id} key={t.id} ref={(el) => { setTabBg(el, t); }}>
+      <div className="tab-in">
+        <p className="label"><span>{String(i + 1).padStart(2, '0')}</span> {t.label}</p>
+        <div className="blocks"><Rows blocks={t.blocks} A={A} /></div>
+        {i === tabs.length - 1 && A.footer && <footer className="foot"><p>{A.footer}</p></footer>}
+      </div>
+    </section>
+  )), [A, tabs]);
 
   return (
     <>
@@ -257,23 +346,25 @@ export default function Alternative({ C }: { C: Content }) {
         <button id="theme" className="icon-btn" type="button" aria-label="Toggle dark mode" onClick={() => { toggleTheme('eve-theme'); }}><span aria-hidden="true">◐</span><span className="tl"> Theme</span></button>
       </header>
 
-      <main id="departure" aria-live="polite" ref={main}>
-        {tabs.map((t, i) => (
-          <section className={'tab' + (t.bg ? ' has-bg' : '')} id={'tab-' + t.id} data-id={t.id} key={t.id} ref={(el) => { setTabBg(el, t); }}>
-            <div className="tab-in">
-              <p className="label"><span>{String(i + 1).padStart(2, '0')}</span> {t.label}</p>
-              <div className="blocks"><Rows blocks={t.blocks} A={A} /></div>
-              {i === tabs.length - 1 && A.footer && <footer className="foot"><p>{A.footer}</p></footer>}
-            </div>
-          </section>
-        ))}
-      </main>
+      <main id="departure" aria-live="polite" ref={main}>{sections}</main>
 
       {tabs.length > 1 && (
         <div className="pager">
-          <button className="icon-btn" type="button" aria-label="Previous section" disabled={cur === 0} onClick={() => { go(cur - 1); }}>←</button>
-          <div className="dots">{tabs.map((t, i) => <button key={t.id} type="button" aria-label={t.label} aria-current={i === cur ? 'true' : 'false'} className={i === cur ? 'on' : undefined} onClick={() => { go(i); }}></button>)}</div>
-          <button className="icon-btn" type="button" aria-label="Next section" disabled={cur === tabs.length - 1} onClick={() => { go(cur + 1); }}>→</button>
+          <div className="prog" ref={track} role="scrollbar" aria-controls="departure" aria-orientation="horizontal" aria-label="Page progress"
+            aria-valuemin={0} aria-valuemax={100} aria-valuenow={0} tabIndex={0}
+            onPointerDown={onBarDown} onPointerMove={onBarMove} onPointerUp={onBarUp} onPointerCancel={onBarUp} onKeyDown={onBarKey}>
+            <div className="prog-rail" aria-hidden="true"><div className="prog-fill"></div></div>
+            <ol className="cps">
+              {tabs.map((t, i) => (
+                <li key={t.id}>
+                  <button type="button" className="cp" aria-label={(i + 1) + '. ' + t.label} aria-current={i === cur ? 'step' : undefined} onClick={() => { go(i); }}>
+                    <Icon name={altIconFor(t)} />
+                    <span className="cp-label">{t.label}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       )}
     </>

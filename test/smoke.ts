@@ -77,7 +77,9 @@ async function main(): Promise<void> {
     assert.equal(blk(b[1], 'button').tab, 'two'); assert.equal(blk(b[1], 'button').url, ''); assert.equal(blk(b[2], 'button').tab, ''); assert.equal(blk(b[2], 'button').url, '');
     assert.equal(blk(b[3], 'image').image, img); assert.equal(blk(b[4], 'image').image, ''); assert.equal(blk(b[5], 'list').style, 'bullet'); assert.equal(blk(b[6], 'cards').items[0]!.image, img); assert.equal(blk(b[7], 'text').text, '<b>hi</b>');
     assert.equal(cleanContent({ alt: { tabs: [] } }, 1).alt.tabs.length, 1);
-    ok('Alternative tabs and blocks are cleaned (tables, links, images, unknown types, empty page)');
+    const icons = cleanContent({ alt: { tabs: [{ id: 'a', label: 'A', icon: 'ticket' }, { id: 'b', label: 'B', icon: '<svg onload=x>' }, { id: 'c', label: 'C' }] } }, 1).alt.tabs.map((t) => t.icon);
+    assert.deepEqual(icons, ['ticket', '', ''], 'only known checkpoint icons are kept');
+    ok('Alternative tabs and blocks are cleaned (tables, links, images, icons, unknown types, empty page)');
   }
   {
     const img = '/uploads/' + 'b'.repeat(24) + '.png';

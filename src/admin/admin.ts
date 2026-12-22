@@ -7,6 +7,8 @@ import { makeArt } from '../art';
 import '../styles/tailwind.css';
 import { liveReload } from '../dev-reload';
 import { faArrowDown, faArrowUp, faEye, faPen, faTrashCan, type IconDefinition } from '@fortawesome/free-solid-svg-icons';
+import { ALT_ICONS, altIconFor } from '../../shared/alt-icons';
+import { ALT_ICON_DEFS } from '../alt-icon-defs';
 import {
   CONTENT_PERMISSIONS, MIN_PASSWORD, PERMISSIONS, PERMISSION_INFO, ROLES, ROLE_INFO, USERNAME_RE, canManageRole, effectivePermissions,
   type Member, type MemberInput, type MembersResponse, type Permission, type Role
@@ -650,6 +652,28 @@ function bgPosField(t: AltTab): HTMLElement {
   ]);
 }
 
+/** The icon on a tab's checkpoint in the page's progress bar. Automatic picks one from the tab name. */
+function iconPicker(t: AltTab, nameInput: HTMLInputElement): HTMLElement {
+  const group = 'ico-' + t.id;
+  const box = el('div', { class: 'ico-pick', role: 'radiogroup', 'aria-label': 'Checkpoint icon' });
+  const autoIco = el('span', { class: 'ico-auto' });
+  const showAuto = () => { autoIco.replaceChildren(faIcon(ALT_ICON_DEFS[altIconFor({ label: t.label })])); };
+  const option = (value: string, label: string, ico: Node) => {
+    const input = el('input', { type: 'radio', name: group, value, 'aria-label': label });
+    input.checked = (t.icon || '') === value;
+    input.addEventListener('change', () => { t.icon = value; markDirty(); });
+    return el('label', { class: 'ico-opt' + (value ? '' : ' auto'), title: label }, [input, ico, value ? null : el('span', { text: 'Auto' })]);
+  };
+  box.appendChild(option('', 'Automatic: picked from the tab name', autoIco));
+  for (const [n, label] of ALT_ICONS) box.appendChild(option(n, label, faIcon(ALT_ICON_DEFS[n])));
+  showAuto(); nameInput.addEventListener('input', showAuto);
+  return el('div', { class: 'item' }, [
+    el('h3', { text: 'Checkpoint icon' }),
+    el('p', { class: 'hint', text: 'Shown on this tab\'s checkpoint in the progress bar at the bottom of the page. Auto picks one from the tab name.' }),
+    box
+  ]);
+}
+
 function altPanel(): HTMLElement {
   const A = C.alt;
   const p = panel('alt', 'Alternative', 'The Starlit Eve page at /alternative. It is not linked from the home page menu, so share the address directly. Add, rename, reorder and remove its tabs, and build each tab from blocks: text, pictures, tables, lists, cards and more.');
@@ -682,7 +706,7 @@ function altPanel(): HTMLElement {
   p.appendChild(mark(el('h3', { text: 'Tabs', class: 'gap-top' }), 'alt', 'tabs'));
   p.appendChild(el('p', { class: 'muted', text: 'Each tab is one screen of the page. Blocks set to "Left column" and "Right column" that follow each other sit side by side. A tab taller than the window scrolls.' }));
   const addTab = el('button', { type: 'button', class: 'btn primary', text: 'Add a tab', on: { click: () => {
-    const t: AltTab = { id: uid('t'), label: 'New tab', bg: '', bgY: 50, veil: 60, blocks: [] };
+    const t: AltTab = { id: uid('t'), label: 'New tab', bg: '', bgY: 50, veil: 60, icon: '', blocks: [] };
     A.tabs.push(t); openTabs[t.id] = true; markDirty(); drawTabs();
   } } });
   p.appendChild(el('div', { class: 'addrow' }, [addTab]));
@@ -723,6 +747,7 @@ function altPanel(): HTMLElement {
         } } })
       ])
     ]));
+    det.appendChild(iconPicker(t, name));
     /* the picture behind this tab */
     if (t.veil == null) t.veil = 60;
     det.appendChild(el('div', { class: 'item' }, [el('h3', { text: 'Tab background' }),

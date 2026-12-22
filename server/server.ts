@@ -20,6 +20,7 @@ import {
 import { activeOwners, hashPw, newId, readAccounts, toMember, withPassword, writeAccounts, type Account } from './accounts';
 import { BLOCK_TYPES } from '../shared/content';
 import { parseYouTube } from '../shared/youtube';
+import { isAltIcon } from '../shared/alt-icons';
 import { findRoot } from './root';
 
 /** Untrusted JSON from a request or an old file. Every field is checked before use. */
@@ -248,12 +249,12 @@ const clampInt = (v: unknown, min: number, max: number, fb: number): number => {
 function cleanTabs(rawTabs: unknown, seen: Set<string>): AltTab[] {
   let tabs = arr(rawTabs, 12).map((input) => {
     const t = obj(input);
-    return { id: uniqueId(t.id, seen, 't'), label: str(t.label, 30) || 'Tab', bg: imgPath(t.bg), bgY: clampInt(t.bgY, 0, 100, 50), veil: clampInt(t.veil, 0, 95, 60), raw: arr(t.blocks, 40) };
+    return { id: uniqueId(t.id, seen, 't'), label: str(t.label, 30) || 'Tab', bg: imgPath(t.bg), bgY: clampInt(t.bgY, 0, 100, 50), veil: clampInt(t.veil, 0, 95, 60), icon: isAltIcon(t.icon) ? t.icon : '', raw: arr(t.blocks, 40) };
   });
-  if (!tabs.length) tabs = [{ id: uniqueId('home', seen, 't'), label: 'Home', raw: [], bg: '', bgY: 50, veil: 60 }];
+  if (!tabs.length) tabs = [{ id: uniqueId('home', seen, 't'), label: 'Home', raw: [], bg: '', bgY: 50, veil: 60, icon: '' }];
   const ids = new Set(tabs.map((t) => t.id));
   return tabs.map((t) => ({
-    id: t.id, label: t.label, bg: t.bg, bgY: t.bgY, veil: t.veil,
+    id: t.id, label: t.label, bg: t.bg, bgY: t.bgY, veil: t.veil, icon: t.icon,
     blocks: t.raw.map((b) => cleanBlock(b, seen, ids)).filter((b): b is Block => b !== null)
   }));
 }

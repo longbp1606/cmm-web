@@ -98,6 +98,8 @@ export type AltTab = {
   bgY: number;
   /** 0–95: veil over the background, in percent */
   veil: number;
+  /** icon on this tab's checkpoint in the progress bar, a name from shared/alt-icons; '' picks one from the label */
+  icon?: string;
   blocks: Block[];
 };
 

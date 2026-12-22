@@ -1,5 +1,5 @@
 {
-  "rev": 72,
+  "rev": 74,
   "site": {
     "name": "Community MikoMask",
     "eyebrow": "Unofficial fan community · hololive-inspired",
@@ -308,6 +308,7 @@
         "bg": "/uploads/ed4ac89993291849a304852c.jpg",
         "bgY": 23,
         "veil": 60,
+        "icon": "",
         "blocks": [
           {
             "id": "b984a64e78a",
@@ -338,9 +339,10 @@
       {
         "id": "about",
         "label": "About",
-        "bg": "",
+        "bg": "/uploads/a6b519c2496e4de23bfd46f3.webp",
         "bgY": 50,
         "veil": 60,
+        "icon": "",
         "blocks": [
           {
             "id": "b1e579f04dd",
@@ -370,6 +372,7 @@
         "bg": "",
         "bgY": 50,
         "veil": 60,
+        "icon": "",
         "blocks": [
           {
             "id": "b784531c092",
@@ -413,6 +416,7 @@
         "bg": "",
         "bgY": 50,
         "veil": 60,
+        "icon": "",
         "blocks": [
           {
             "id": "b2c42d813ae",
